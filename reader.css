@@ -2014,3 +2014,65 @@ body.studentPage {
     transition: none;
   }
 }
+/* 학생에게 QR을 비출 때 뒤쪽 칠판과 판서가 보이지 않게 한다. */
+#lab:has(#codePage)::backdrop {
+  background: #1c1536;
+}
+#lab:has(#codePage) {
+  margin: auto;
+  height: fit-content;
+  max-height: 100dvh;
+  border-radius: 18px;
+}
+#lab:has(#codePage) .inner {
+  padding-bottom: 20px;
+}
+#lab #codePage {
+  background: white;
+  width: 100%;
+  aspect-ratio: 1;
+}
+#lab #codePage svg {
+  display: block;
+}
+@media (min-width: 545px) and (max-height: 550px) {
+  #lab:has(#codePage) {
+    max-width: min(805px, 100%);
+  }
+  #lab:has(#codePage) .dh {
+    margin: 6px 15px;
+  }
+  #lab:has(#codePage) .inner {
+    display: grid;
+    grid-template-columns: min(44%, calc(100dvh - 84px)) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    align-items: center;
+    gap: 4px 17px;
+    padding: 4px 15px 14px;
+  }
+  #lab #codePage {
+    grid-row: 1/4;
+    grid-column: 1;
+    max-width: 100%;
+  }
+  #lab:has(#codePage) .shareTabs,
+  #lab:has(#codePage) .qrInfo {
+    margin: 0;
+  }
+  #lab:has(#codePage) .copyRow,
+  #lab:has(#codePage) #pageURL {
+    min-width: 0;
+  }
+  #lab:has(#codePage) .qrInfo {
+    font: 16px/1.36 Jua;
+    word-break: keep-all;
+  }
+}
+@media (max-width: 544px) {
+  #lab:has(#codePage) {
+    border-radius: 0;
+  }
+  #lab #codePage {
+    max-width: min(335px, calc(100dvh - 200px));
+  }
+}

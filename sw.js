@@ -6,7 +6,7 @@ const CACHE_PREFIX = 'math-comic-v';
 const CORE = [
   './',
   './manifest.webmanifest',
-  './reader.css?v=4',
+  './reader.css?v=4.0',
   './ys-install.js',
   './ys-qr.js',
   './qr.svg',
