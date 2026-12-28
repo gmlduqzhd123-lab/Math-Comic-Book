@@ -7,6 +7,7 @@ const $ = (id) => document.getElementById(id),
     text: 'M4 5h16M4 10h16M4 15h16M4 20h10',
     teach: 'M2 4h20v14H2z M8 22l4-4 4 4 M7 9h10M7 13h5',
     full: 'M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5',
+    shrink: 'M3 8h5V3M16 3v5h5M21 16h-5v5M8 21v-5H3',
     book: 'M12 6q-4-4-10-2v15q5-2 10 2 5-4 10-2V4q-6-2-10 2v15',
     minus: 'M5 12h14',
     plus: 'M5 12h14M12 5v14',
@@ -27,8 +28,9 @@ const listen = (id, fn) => ($(id).onclick = fn),
 const st = initialProgress(saveKey);
 let typeSize = [1, 1.15, 1.3, 1.5].includes(st.typeSize) ? st.typeSize : 1,
   bookFit = st.bookFit === 'sheet' ? 'sheet' : 'width';
+let fullView = false;
 function fitsWidth() {
-  return phoneLayout() && mode2 === 'page' && !teacher && bookFit === 'width' && bodyPage(pos);
+  return !fullView && phoneLayout() && mode2 === 'page' && !teacher && bookFit === 'width' && bodyPage(pos);
 }
 let pos = clamp(+st.pos || 0, 0, 247),
   bookmarks = new Set(st.bookmarks || []),
@@ -72,7 +74,7 @@ function refresh(direction = 0, anchor = null) {
     box = $('book');
   ids = open && pos > 0 && pos < 247 ? [first, first + 1] : [pos];
   if (ids[1] === 247) ids = [pos];
-  box.innerHTML = teacher || (mode2 === 'scroll' && bodyPage(pos)) ? '' : ids.map(draw).join('');
+  box.innerHTML = teacher || fullView || (mode2 === 'scroll' && bodyPage(pos)) ? '' : ids.map(draw).join('');
   box.className = (ids.length === 2 ? 'pair ' : '') + (covered && teacher && bodyPage(pos) ? 'curtain ' : '');
   if (leaf && startRect && startRect.width > 1) {
     let paper = document.createElement('div'),
@@ -116,6 +118,12 @@ function refresh(direction = 0, anchor = null) {
   $('wideLabel').textContent = open ? '두 쪽' : '한 쪽';
   $('reveal').hidden = !teacher;
   extra();
+  if (fullView) {
+    $('fullPrev').disabled = $('back').disabled;
+    $('fullNext').disabled = $('forward').disabled;
+    $('fullPhase').hidden = !teacher;
+    $('fullPhase').textContent = $('reveal').textContent;
+  }
   size();
   $('tray').scrollTo(0, 0);
   fit2(anchor);
@@ -129,17 +137,17 @@ function size() {
     b = $('book'),
     tray = $('tray');
   let pad = innerWidth > 820 && innerHeight > 520 ? 136 : 10,
-    safe = pos === 0 ? $('credit').offsetHeight : 0,
+    safe = pos === 0 && !fullView ? $('credit').offsetHeight : 0,
     pageHeight = ((desk.clientWidth - (phoneLayout() ? 10 : pad)) * 1260) / (888 * n),
     h = (fitsWidth() ? pageHeight : Math.min(desk.clientHeight - 18 - safe, pageHeight)) * scale;
   document.body.classList.toggle('widthBook', fitsWidth());
-  b.style.height = h + 'px';
-  b.style.width = ((h * 888) / 1260) * n + 'px';
+  b.style.height = fullView ? scale * 100 + '%' : h + 'px';
+  b.style.width = fullView ? scale * 100 + '%' : ((h * 888) / 1260) * n + 'px';
   b.style.marginBottom = 'auto';
   tray.style.paddingBottom = safe + 'px';
   tray.style.touchAction = scale > 1 ? 'pan-x pan-y pinch-zoom' : 'pan-y pinch-zoom';
   $('zoom').textContent = fitsWidth() && scale === 1 ? '폭 맞춤' : Math.round(scale * 100) + '%';
-  $('minus').disabled = scale <= 0.75;
+  $('minus').disabled = scale <= (fullView ? 1 : 0.75);
   $('plus').disabled = scale > 2.95;
 }
 function jump(n, anim = true) {
@@ -173,7 +181,7 @@ function step(d) {
 function zoom(z) {
   if (teacher) return;
   const anchor = capturePlace();
-  scale = clamp(z, 0.75, 3);
+  scale = clamp(z, fullView ? 1 : 0.75, 3);
   size();
   fit2(anchor);
 }
@@ -240,15 +248,87 @@ listen('book', (e) => {
   if (flow) return viewCut(i, +flow.dataset.index);
   if (v && box) viewCut(i, [...v.querySelectorAll('[data-box]')].indexOf(box));
 });
-listen('full', async () => {
-  try {
-    document.fullscreenElement
-      ? await document.exitFullscreen()
-      : await document.documentElement.requestFullscreen();
-  } catch {
-    tell('이 브라우저에서는 전체 화면을 지원하지 않아요.');
+// 브라우저 전체 화면을 지원하지 않는 휴대폰도 동일한 독서 레이아웃을 쓴다.
+const nativeFull = () => document.fullscreenElement || document.webkitFullscreenElement;
+const browserFull = matchMedia('(display-mode: fullscreen)');
+let dockTimer,
+  previousZoom = 1;
+function wakeDock() {
+  if (!fullView || $('fullDock').hidden) return;
+  $('fullDock').classList.remove('rest');
+  clearTimeout(dockTimer);
+  dockTimer = setTimeout(() => $('fullDock').classList.add('rest'), 2200);
+}
+function fullTools(open, anchor = capturePlace()) {
+  document.body.classList.toggle('toolsOpen', fullView && open);
+  $('fullDock').hidden = !fullView || open;
+  $('hideTools').hidden = !fullView || !open;
+  if (mode2 === 'scroll' && !teacher && bodyPage(pos)) {
+    drawRail();
+    size();
+    fit2(anchor);
+  } else refresh(0, anchor);
+  wakeDock();
+}
+function setFullView(on) {
+  if (on === fullView || questionMode || !document.body.dataset.ready) return;
+  const anchor = capturePlace();
+  if (on) previousZoom = scale;
+  scale = on ? 1 : previousZoom;
+  fullView = on;
+  showMenus(true, false);
+  document.body.classList.toggle('fullView', on);
+  if (on) deskObserver.observe($('desk'));
+  else deskObserver.disconnect();
+  $('full').setAttribute('aria-pressed', String(on));
+  $('full').title = $('full').ariaLabel = on ? '전체 화면 종료' : '전체 화면';
+  $('full')
+    .querySelector('path')
+    .setAttribute('d', on ? icons.shrink : icons.full);
+  fullTools(false, anchor);
+}
+async function toggleFull() {
+  if (nativeFull()) {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    await exit.call(document);
+    return;
   }
+  if (fullView) return setFullView(false);
+  const root = document.documentElement;
+  try {
+    if (root.requestFullscreen) await root.requestFullscreen({ navigationUI: 'hide' });
+    else if (root.webkitRequestFullscreen) await root.webkitRequestFullscreen();
+  } catch {
+    // 브라우저나 앱 내 웹뷰가 요청을 거절해도 현재 창 전체를 채울 수 있다.
+  }
+  setFullView(true);
+}
+function syncFullView() {
+  setFullView(!!nativeFull() || browserFull.matches);
+}
+document.addEventListener('fullscreenchange', syncFullView);
+document.addEventListener('webkitfullscreenchange', syncFullView);
+browserFull.addEventListener('change', syncFullView);
+listen('full', toggleFull);
+listen('exitFull', toggleFull);
+listen('fullPrev', () => step(-1));
+listen('fullNext', () => step(1));
+listen('fullPhase', toggle);
+listen('fullMenu', () => fullTools(true));
+listen('hideTools', () => fullTools(false));
+listen('dockTab', (e) => {
+  wakeDock();
+  if (!e.detail) $('fullMenu').focus({ preventScroll: true });
 });
+$('fullDock').addEventListener('pointerenter', wakeDock);
+$('fullDock').addEventListener('pointerdown', wakeDock);
+document.addEventListener(
+  'pointermove',
+  (e) => {
+    if (fullView && e.pointerType === 'mouse' && e.clientY > innerHeight - 75) wakeDock();
+  },
+  { passive: true },
+);
 $('seek').oninput = (e) => {
   let n = +e.target.value;
   cancelAnimationFrame(pagetime);
@@ -389,7 +469,7 @@ function panel(tab = 0, ch = pages[pos - 4]?.ch || 1) {
     html = ids.map(script).join('');
   } else
     html =
-      '<h3>웹툰 읽기</h3><p>휴대폰에서는 본문을 위아래로 이어 읽어요. 위로 조금 돌아가거나 메뉴를 누르면 독서 도구가 다시 보여요. 책 보기에서는 화살표나 좌우 쓸기로 넘겨요. 본문 쪽수를 입력하면 그 장면으로 이동해요. 주소창에서 본문 링크를 복사해 친구에게 보내면 같은 쪽을 펼칠 수 있어요. 두 쪽 화면에서는 책갈피를 꽂을 쪽을 먼저 눌러요.</p><h3>수업 모드</h3><p>읽고 있는 장면에서 수업을 시작합니다. 추천 문제 또는 차시 목록에서 136개 차시 중 하나를 고르고 힌트와 정답을 차례로 열어 보세요. 펜을 다시 누르면 판서가 끝납니다. 학생 QR에서는 문제만 공유합니다. 힌트나 정답을 공개하려면 해당 단계로 바꾸고 그 단계의 QR을 다시 보여 주세요. 본문 공유는 풀이가 있는 독서 화면을 엽니다. 1분을 누르면 시간을 재고 다시 누르면 멈춥니다. 수업 종료를 누르면 읽던 곳으로 돌아옵니다.</p><h3>미션과 컷 보기</h3><p>세로 보기에서는 한 층을 이어 읽습니다. 글자를 눌러 대사 크기를 조절하세요. 휴대폰 책 보기는 화면 폭에 맞춰 열립니다. 한 컷을 누른 뒤 이전·다음 컷으로 이동할 수 있어요. 컷을 누르면 크게 열립니다. 층별 미션에서 기초·기본·도전을 고르고 그림과 풀이를 필요할 때 여세요. 기본 미션에서는 방법과 숫자를 모두 맞혀야 해요. 숨은 별은 수집함에서 찾습니다. 듣기에는 기기의 한국어 음성이 필요합니다.</p><h3>화면과 단축키</h3><p>← → 쪽 넘기기　B 책갈피　T 목차　F 전체 화면　+ − 확대와 축소　0 화면 맞춤　Home 표지　End 뒤표지</p><p>확대하면 손가락이나 스크롤로 이동해요. 시스템에서 동작 줄이기를 켜면 넘김 효과가 사라져요.</p><h3>이 책에 대하여</h3><p>초등 수학 5학년 창작 만화. 본문 240쪽과 앞뒤 8쪽. 이야기 속 수학을 중심으로 읽고, 실제 도형이나 개수는 단서 칸에서 확인하세요.</p><p>글꼴은 배달의민족 주아체와 Black Han Sans를 사용했어요. 삽화는 생성형 AI로 이 책을 위해 제작했습니다. 읽던 쪽과 책갈피는 현재 브라우저에만 저장되며 파일 이동이나 설정에 따라 유지되지 않을 수 있어요.</p>';
+      '<h3>웹툰 읽기</h3><p>휴대폰에서는 본문을 위아래로 이어 읽어요. 위로 조금 돌아가거나 메뉴를 누르면 독서 도구가 다시 보여요. 책 보기에서는 화살표나 좌우 쓸기로 넘겨요. 본문 쪽수를 입력하면 그 장면으로 이동해요. 주소창에서 본문 링크를 복사해 친구에게 보내면 같은 쪽을 펼칠 수 있어요. 두 쪽 화면에서는 책갈피를 꽂을 쪽을 먼저 눌러요.</p><h3>수업 모드</h3><p>읽고 있는 장면에서 수업을 시작합니다. 추천 문제 또는 차시 목록에서 136개 차시 중 하나를 고르고 힌트와 정답을 차례로 열어 보세요. 펜을 다시 누르면 판서가 끝납니다. 학생 QR에서는 문제만 공유합니다. 힌트나 정답을 공개하려면 해당 단계로 바꾸고 그 단계의 QR을 다시 보여 주세요. 본문 공유는 풀이가 있는 독서 화면을 엽니다. 1분을 누르면 시간을 재고 다시 누르면 멈춥니다. 수업 종료를 누르면 읽던 곳으로 돌아옵니다.</p><h3>미션과 컷 보기</h3><p>세로 보기에서는 한 층을 이어 읽습니다. 글자를 눌러 대사 크기를 조절하세요. 휴대폰 책 보기는 화면 폭에 맞춰 열립니다. 한 컷을 누른 뒤 이전·다음 컷으로 이동할 수 있어요. 컷을 누르면 크게 열립니다. 층별 미션에서 기초·기본·도전을 고르고 그림과 풀이를 필요할 때 여세요. 기본 미션에서는 방법과 숫자를 모두 맞혀야 해요. 숨은 별은 수집함에서 찾습니다. 듣기에는 기기의 한국어 음성이 필요합니다.</p><h3>화면과 단축키</h3><p>← → 쪽 넘기기　B 책갈피　T 목차　F 전체 화면　+ − 확대와 축소　0 화면 맞춤　Home 표지　End 뒤표지</p><p>전체 화면에서는 아래쪽에 마우스를 가져가거나 짧은 막대를 눌러요. 쪽을 넘기거나 도구를 열고 전체 화면을 끝낼 수 있어요. 도구를 닫을 때는 숨기기를 눌러요.</p><p>확대하면 손가락이나 스크롤로 이동해요. 시스템에서 동작 줄이기를 켜면 넘김 효과가 사라져요.</p><h3>이 책에 대하여</h3><p>초등 수학 5학년 창작 만화. 본문 240쪽과 앞뒤 8쪽. 이야기 속 수학을 중심으로 읽고, 실제 도형이나 개수는 단서 칸에서 확인하세요.</p><p>글꼴은 배달의민족 주아체와 Black Han Sans를 사용했어요. 삽화는 생성형 AI로 이 책을 위해 제작했습니다. 읽던 쪽과 책갈피는 현재 브라우저에만 저장되며 파일 이동이나 설정에 따라 유지되지 않을 수 있어요.</p>';
   $('panels').innerHTML = html;
   $('panels').scrollTop = 0;
   if ($('selectChapter')) $('selectChapter').onchange = (e) => panel(1, +e.target.value);
@@ -441,7 +521,8 @@ window.addEventListener('keydown', (e) => {
       end: () => jump(247),
       b: save,
       t: () => panel(),
-      f: () => $('full').click(),
+      f: () => !e.repeat && toggleFull(),
+      escape: fullView ? toggleFull : null,
       '+': () => zoom(scale + 0.25),
       '=': () => zoom(scale + 0.25),
       '-': () => zoom(scale - 0.25),
@@ -478,6 +559,13 @@ $('tray').addEventListener(
 );
 window.addEventListener('resize', () => {
   if (!questionMode && document.body.dataset.ready) updateLayout();
+});
+// 참고 본문으로 갔다가 미션 복귀 표시줄만 닫아도 남은 공간을 다시 채운다.
+const deskObserver = new ResizeObserver(([entry]) => {
+  if (!fullView || teacher || resizeBusy) return;
+  const view = $('book').querySelector(':scope > svg')?.viewBox.baseVal;
+  const { width, height } = entry.contentRect;
+  if (view && height && Math.abs((height * ids.length * view.width) / view.height - width) > 1) updateLayout();
 });
 $('tray').addEventListener('scroll', watchRiver, { passive: true });
 listen('menus', () => showMenus(true));
@@ -538,7 +626,7 @@ function drawRail() {
     btn('openCut', phoneLayout() ? '한 컷' : '컷 확대') +
     (mode2 === 'scroll' && bodyPage(pos)
       ? btn('typeControl', typeSize === 1 ? '글자' : '글자 ' + Math.round(typeSize * 100) + '%')
-      : phoneLayout() && bodyPage(pos)
+      : !fullView && phoneLayout() && bodyPage(pos)
         ? btn('fitControl', fitsWidth() ? '쪽 전체' : '폭 맞춤')
         : '') +
     '<i></i>' +
@@ -780,6 +868,11 @@ function extra() {
   if (bodyPage(pos) && mode2 === 'scroll') {
     b.className = 'river';
     b.innerHTML = river();
+  } else if (fullView) {
+    // 도구와 미션 표시줄이 차지하는 높이를 반영한 뒤 컷을 배치한다.
+    const desk = $('desk');
+    const ratio = Math.max(1, desk.clientWidth) / ids.length / Math.max(1, desk.clientHeight);
+    b.innerHTML = ids.map((i) => screenPage(i, ratio)).join('');
   }
   pauseForThought();
   for (const i of ids) if (bodyPage(i)) storeItem('read', i);
@@ -1267,6 +1360,12 @@ $('focus').addEventListener('close', () => {
   $('sub').textContent = '';
 });
 $('book').addEventListener('keydown', (e) => {
+  const go = e.target.closest('[data-go]');
+  if (go && ['Enter', ' '].includes(e.key)) {
+    e.preventDefault();
+    if (!e.repeat) jump(+go.dataset.go);
+    return;
+  }
   const fold = e.target.closest('[data-think]');
   if (fold && ['Enter', ' '].includes(e.key)) {
     e.preventDefault();
@@ -1338,6 +1437,7 @@ ready().then(() => {
   if (n === null && pos && st.pos) tell('읽던 곳을 열었어요.');
   window.addEventListener('hashchange', openLink);
   document.body.dataset.ready = 'yes';
+  syncFullView();
 });
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   const worker = navigator.serviceWorker;

@@ -6,7 +6,7 @@ const CACHE_PREFIX = 'math-comic-v';
 const CORE = [
   './',
   './manifest.webmanifest',
-  './reader.css?v=5.0',
+  './reader.css?v=5.0.1',
   './ys-install.js',
   './ys-qr.js',
   './qr.svg',
@@ -30,7 +30,7 @@ const CORE = [
     'progress',
     'journey',
     'reader',
-  ].map((k) => './js/' + k + '.js?v=5'),
+  ].map((k) => './js/' + k + '.js?v=' + (['pages', 'reading', 'reader'].includes(k) ? '5.0.1' : '5')),
 ];
 
 self.addEventListener('install', (event) => {

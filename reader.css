@@ -1673,7 +1673,7 @@ body.classmode #desk > button {
   }
 }
 @media (max-width: 350px) {
-  .atCover #full {
+  .atCover header [data-ys-install] {
     display: none;
   }
   .atCover header button {
@@ -2325,4 +2325,185 @@ body.studentPage {
 }
 #lab .finishHero h3 {
   word-break: keep-all;
+}
+
+/* 전체 화면에서는 책이 화면의 네 변에 닿고, 독서 도구는 필요할 때만 펼친다. */
+body.fullView:not(.toolsOpen) {
+  grid-template-rows: minmax(0, 1fr);
+}
+body.fullView.hasDraft:not(.toolsOpen) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+body.fullView:not(.toolsOpen) > :is(header, #rail, footer),
+.fullView #credit,
+.fullView #desk > button,
+.fullView > header .ys {
+  display: none;
+}
+.fullView #tray {
+  scrollbar-width: none;
+  padding: 0;
+}
+.fullView #tray::-webkit-scrollbar {
+  display: none;
+}
+.fullView #book {
+  border-radius: 0;
+  box-shadow: none;
+}
+.fullView #book:not(.river, .board) > svg {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+}
+.fullView #book.pair > .selectedPage {
+  outline-offset: -4px;
+}
+.fullView #book.river {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.fullView .river :is(.caption, .say, .cutline, h2) {
+  padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+}
+.fullView .river :is(.kind-scene, .kind-wide, .mathCard) {
+  border-radius: 0;
+}
+.fullView .flowPanel {
+  font-size: calc(clamp(18px, 2.1vw, 38px) * var(--typeScale));
+}
+.fullView .mathCard svg {
+  max-height: 60dvh;
+}
+.fullView #book.board {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+}
+.fullView:not(.toolsOpen) #book.board {
+  font-size: clamp(18px, min(3.1vw, 5.3dvh), 58px);
+}
+.fullView .boardGrid {
+  flex: 1;
+  min-height: auto;
+  align-content: center;
+}
+.fullView:not(.toolsOpen) .sceneHolder > svg {
+  max-height: 48dvh;
+}
+.fullView:not(.toolsOpen) .boardPic svg {
+  max-height: 30dvh;
+}
+@media (max-width: 610px) {
+  .fullView:not(.toolsOpen) #book.board {
+    font-size: clamp(20px, min(6.5vw, 3.8dvh), 31px);
+  }
+  .fullView:not(.toolsOpen) .boardGrid {
+    gap: 1em;
+  }
+}
+.fullView #focus {
+  width: 100vw;
+  max-width: 100vw;
+  max-height: 100dvh;
+  border-radius: 0;
+}
+#fullDock {
+  position: fixed;
+  bottom: max(9px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  z-index: 4;
+  color: white;
+  background: #1a1137ed;
+  border: 1px solid #fff7;
+  border-radius: 30px;
+  box-shadow: 0 3px 16px #140b2744;
+  padding: 3px;
+  transition:
+    transform 0.18s,
+    opacity 0.18s;
+}
+#fullDock button {
+  border-radius: 24px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px 10px;
+  font: 16px Jua;
+}
+#fullDock #fullPhase,
+#hideTools {
+  color: var(--gold);
+}
+#fullDock.rest:not(:has(:focus-visible)) {
+  transform: translate(-50%, 110%);
+  visibility: hidden;
+  opacity: 0;
+}
+#dockTab {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  min-height: 31px;
+  width: min(120px, 32vw);
+  padding: 0 0 max(3px, env(safe-area-inset-bottom));
+  align-items: flex-end;
+  background: transparent;
+}
+#dockTab::after {
+  content: '';
+  height: 6px;
+  width: 70%;
+  border-radius: 8px;
+  background: #231841a6;
+  border: 1px solid #fff8;
+}
+#fullDock.rest:not([hidden], :has(:focus-visible)) + #dockTab {
+  display: flex;
+}
+.fullView:has(#book > svg:only-child):not(.atCover) #dockTab {
+  left: 75%;
+  width: min(120px, 22vw);
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 821px) {
+  .fullView:not(.classmode):not(:has(.river)) #desk > button:enabled {
+    display: flex;
+    opacity: 0;
+    width: 38px;
+    padding: 0;
+    background: #190f37df;
+    color: white;
+  }
+  .fullView:not(.classmode):not(:has(.river)) #desk > button:enabled:is(:hover, :focus-visible) {
+    opacity: 1;
+  }
+  .fullView #prev {
+    left: 0;
+  }
+  .fullView #next {
+    right: 0;
+  }
+}
+@media (max-width: 480px) {
+  .fullView #mark,
+  .fullView #now {
+    display: none;
+  }
+  .fullView > header {
+    justify-content: center;
+  }
+  #hideTools {
+    padding-inline: 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #fullDock {
+    transition: none;
+  }
 }

@@ -193,8 +193,9 @@ function fit2(anchor = null) {
   const b = $('book'),
     tray = $('tray');
   b.style.height = 'auto';
-  b.style.width =
-    Math.round(Math.min(innerHeight <= 520 ? 800 : 680, $('desk').clientWidth - 20) * scale) + 'px';
+  b.style.width = fullView
+    ? scale * 100 + '%'
+    : Math.round(Math.min(innerHeight <= 520 ? 800 : 680, $('desk').clientWidth - 20) * scale) + 'px';
   b.style.setProperty('--typeScale', scale * typeSize);
   const good =
     anchor &&
@@ -249,7 +250,7 @@ function watchRiver() {
     d = now - readingY;
   if (Math.abs(d) > 42 || now < 5) {
     readingY = now;
-    if (phoneLayout() && scale === 1) showMenus(now < 5 || d < 0);
+    if (!fullView && phoneLayout() && scale === 1) showMenus(now < 5 || d < 0);
   }
 }
 function updateLayout() {

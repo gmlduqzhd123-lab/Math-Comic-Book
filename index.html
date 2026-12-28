@@ -33,23 +33,23 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="preload" href="./font/Jua.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./font/BlackHanSans.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./reader.css?v=5.0" />
+    <link rel="stylesheet" href="./reader.css?v=5.0.1" />
     <script defer src="./ys-install.js"></script>
     <script defer src="./ys-qr.js"></script>
     <script defer src="./js/book.js?v=5"></script>
     <script defer src="./js/illustrations.js?v=5"></script>
     <script defer src="./js/missions.js?v=5"></script>
     <script defer src="./js/drawing.js?v=5"></script>
-    <script defer src="./js/pages.js?v=5"></script>
+    <script defer src="./js/pages.js?v=5.0.1"></script>
     <script defer src="./js/qrcode.js?v=5"></script>
     <script defer src="./js/activities.js?v=5"></script>
-    <script defer src="./js/reading.js?v=5"></script>
+    <script defer src="./js/reading.js?v=5.0.1"></script>
     <script defer src="./js/classroom.js?v=5"></script>
     <script defer src="./js/progress.js?v=5"></script>
     <script defer src="./js/practice-links.js?v=5"></script>
     <script defer src="./js/further.js?v=5"></script>
     <script defer src="./js/journey.js?v=5"></script>
-    <script defer src="./js/reader.js?v=5"></script>
+    <script defer src="./js/reader.js?v=5.0.1"></script>
   </head>
   <body>
     <header>
@@ -72,7 +72,10 @@
           <span class="hideSm">대사</span>
         </button>
         <button id="teach" title="수업 모드" data-i="teach" aria-pressed="false">수업</button>
-        <button id="full" title="전체 화면" aria-label="전체 화면" data-i="full"></button
+        <button id="hideTools" hidden aria-label="도구 숨기기">
+          <span class="hideSm">도구 </span>숨기기
+        </button>
+        <button id="full" title="전체 화면" aria-label="전체 화면" data-i="full" aria-pressed="false"></button
         ><button class="ys" data-ys-install aria-label="앱 설치">
           📲 <span class="ysWide">앱 </span>설치</button
         ><button class="ys" data-qr aria-label="QR 코드로 접속">📱 QR</button>
@@ -140,6 +143,14 @@
       </div>
     </footer>
     <button id="menus" hidden aria-label="독서 도구 보이기">☰ 메뉴</button>
+    <nav id="fullDock" hidden aria-label="전체 화면 도구">
+      <button id="fullPrev" data-i="left" aria-label="이전 장"></button>
+      <button id="fullMenu" data-i="menu">도구</button>
+      <button id="fullPhase" hidden></button>
+      <button id="exitFull" data-i="shrink" aria-label="전체 화면 종료" title="전체 화면 종료"></button>
+      <button id="fullNext" data-i="right" aria-label="다음 장"></button>
+    </nav>
+    <button id="dockTab" aria-label="전체 화면 도구 열기" aria-controls="fullDock"></button>
     <div id="sr" class="sr" aria-live="polite"></div>
     <div role="status" id="tip" hidden></div>
     <dialog id="drawer" aria-labelledby="heading">
