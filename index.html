@@ -25,13 +25,17 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="preload" href="./font/Jua.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./font/BlackHanSans.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./reader.css" />
-    <script defer src="./js/book.js"></script>
-    <script defer src="./js/illustrations.js"></script>
-    <script defer src="./js/missions.js"></script>
-    <script defer src="./js/drawing.js"></script>
-    <script defer src="./js/pages.js"></script>
-    <script defer src="./js/reader.js"></script>
+    <link rel="stylesheet" href="./reader.css?v=3" />
+    <script defer src="./js/book.js?v=3"></script>
+    <script defer src="./js/illustrations.js?v=3"></script>
+    <script defer src="./js/missions.js?v=3"></script>
+    <script defer src="./js/drawing.js?v=3"></script>
+    <script defer src="./js/pages.js?v=3"></script>
+    <script defer src="./js/qrcode.js?v=3"></script>
+    <script defer src="./js/activities.js?v=3"></script>
+    <script defer src="./js/reading.js?v=3"></script>
+    <script defer src="./js/classroom.js?v=3"></script>
+    <script defer src="./js/reader.js?v=3"></script>
   </head>
   <body>
     <header>
@@ -83,6 +87,7 @@
       ><button id="next" aria-label="다음" data-i="right"></button>
     </main>
     <footer>
+      <div id="inkTools" aria-label="판서 도구"></div>
       <div class="controls">
         <button id="thumb" data-i="grid" aria-label="미리보기" title="미리보기">
           <span class="hideMid">미리보기</span></button
@@ -109,6 +114,7 @@
         ><button id="plus" aria-label="확대" title="확대" data-i="plus"></button>
       </div>
     </footer>
+    <button id="menus" hidden aria-label="독서 도구 보이기">☰ 메뉴</button>
     <div id="sr" class="sr" aria-live="polite"></div>
     <div role="status" id="tip" hidden></div>
     <dialog id="drawer" aria-labelledby="heading">

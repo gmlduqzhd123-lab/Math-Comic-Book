@@ -38,6 +38,7 @@ let pos = clamp(+st.pos || 0, 0, 247),
   ids = [],
   pagetime;
 function remember() {
+  if (teacher) return true;
   syncLink();
   try {
     localStorage.setItem(
@@ -45,6 +46,8 @@ function remember() {
       JSON.stringify({
         pos,
         style,
+        modeChoice,
+        anchor: mode2 === 'scroll' && bodyPage(pos) ? lastAnchor : null,
         bookmarks: [...bookmarks],
         won: [...won],
         found: [...found],
@@ -67,11 +70,11 @@ function double() {
   return (
     mode2 === 'page' &&
     !teacher &&
-    innerWidth > 700 &&
+    !phoneLayout() &&
     (style === 'double' || (style === 'auto' && innerWidth / innerHeight > 1.23))
   );
 }
-function refresh(direction = 0) {
+function refresh(direction = 0, anchor = null) {
   const animate =
     direction &&
     !teacher &&
@@ -123,36 +126,21 @@ function refresh(direction = 0) {
     );
     a.onfinish = () => paper.remove();
   }
-  let txt = label(pos),
-    r = pages[pos - 4];
-  $('now').textContent = r
-    ? 'B' + r.ch + '  ·  ' + units[r.ch - 1].math
-    : pos === 0
-      ? '초등 수학 5  ·  1학기 + 2학기'
-      : txt;
-  $('seek').value = pos;
-  $('seek').setAttribute('aria-valuetext', txt);
-  $('jump').value = r ? r.n : pos === 0 ? '표지' : pos < 4 ? ['', '목차', '인물', '도입'][pos] : '부록';
-  $('save').setAttribute('aria-pressed', bookmarks.has(pos));
   $('teach').setAttribute('aria-pressed', teacher);
+  $('teach').lastChild.textContent = teacher ? '수업 종료' : '수업';
+  $('teach').title = teacher ? '읽던 곳으로 돌아가기' : '이 장면으로 수업하기';
   $('wide').setAttribute('aria-pressed', open);
   $('wideLabel').textContent = open ? '두 쪽' : '한 쪽';
-  $('reveal').hidden = !teacher || !r;
-  $('reveal').textContent = covered ? '펼치기' : '가리기';
-  $('prev').disabled = $('back').disabled = ids[0] === 0;
-  $('next').disabled = $('forward').disabled = ids.at(-1) === 247;
-  $('status').textContent = Math.round((pos / 247) * 100) + '%';
-  $('sr').textContent = txt;
-  if (ids.length === 2) {
-    $('sr').textContent = ids.map(label).join(', ');
-  }
+  $('reveal').hidden = !teacher;
   extra();
   size();
   $('tray').scrollTo(0, 0);
-  fit2();
+  fit2(anchor);
   remember();
+  advanceHint();
 }
 function size() {
+  if (teacher) return;
   let desk = $('desk'),
     n = ids.length,
     b = $('book'),
@@ -176,9 +164,10 @@ function jump(n, anim = true) {
   clearInterval(tick);
   until = 0;
   if (teacher) {
-    let c = pages[lastBody(n) - 4].ch;
-    n = guides[c - 1].n + 3;
+    n = lastBody(n);
+    resetInk();
   }
+  showMenus(true, false);
   $('tip').hidden = true;
   if (!Number.isInteger(n)) return;
   let d = n > pos ? 1 : -1;
@@ -197,18 +186,21 @@ function step(d) {
   jump(i);
 }
 function zoom(z) {
+  if (teacher) return;
+  const anchor = capturePlace();
   scale = clamp(z, 0.75, 3);
   size();
-  fit2();
+  fit2(anchor);
 }
 function toggle() {
   if (teacher) changePhase((phase + 1) % 3);
 }
 function save() {
+  if (teacher) return;
   let had = bookmarks.has(pos);
   if (had) bookmarks.delete(pos);
   else bookmarks.add(pos);
-  $('save').setAttribute('aria-pressed', !had);
+  syncPosition();
   tell(
     remember()
       ? had
@@ -218,49 +210,44 @@ function save() {
   );
 }
 listen('save', save);
-listen('mark', () => jump(0));
+listen('mark', () => {
+  if (teacher) toggleClass();
+  jump(0);
+});
 for (let id of ['prev', 'back']) listen(id, () => step(-1));
 for (let id of ['next', 'forward']) listen(id, () => step(1));
 listen('plus', () => zoom(scale + 0.25));
 listen('minus', () => zoom(scale - 0.25));
 listen('zoom', () => zoom(1));
 listen('wide', () => {
-  if (innerWidth <= 700) return tell('가로로 넓히면 두 쪽을 볼 수 있어요.');
+  if (phoneLayout()) return tell('큰 화면에서는 두 쪽을 함께 볼 수 있어요.');
   if (teacher) return tell('수업 모드에서는 한 쪽씩 보여요.');
-  mode2 = 'page';
   style = double() ? 'single' : 'double';
+  modeChoice = mode2 = 'page';
   refresh();
 });
-listen('teach', () => {
-  stopVoice();
-  $('tip').hidden = true;
-  teacher = !teacher;
-  covered = teacher;
-  mode2 = 'page';
-  scale = 1;
-  phase = 0;
-  lessonId = '';
-  if (teacher) pos = guides[chapter() - 1].n + 3;
-  refresh();
-});
+listen('teach', toggleClass);
 listen('reveal', toggle);
 listen('book', (e) => {
   if (teacher) return;
-  let t = e.target.closest('[data-star]');
-  if (t) return catchStar(t);
-  let action = e.target.closest('[data-go]');
-  if (action) return jump(+action.dataset.go);
-  let v = e.target.closest('svg'),
-    a = e.target.closest('[data-box]');
-  if (!v || !a) return;
-  let i = +(v.dataset.leaf || ids[[...$('book').children].indexOf(v)]),
-    k = +(v.dataset.index || [...v.querySelectorAll('[data-box]')].indexOf(a));
-  if (bodyPage(i)) {
-    pos = i;
+  if (e.target.closest('#nextStory')) return jump(4 + chapter() * 20, false);
+  if (e.target.closest('#endQuest')) return openQuest(chapter(), 1);
+  if (e.target.closest('[data-go]')) return jump(+e.target.closest('[data-go]').dataset.go);
+  const flow = e.target.closest('.flowPanel'),
+    v = e.target.closest('#book > svg'),
+    starEl = e.target.closest('[data-star]');
+  const i = flow ? +flow.dataset.leaf : ids[[...$('book').children].indexOf(v)];
+  if (!bodyPage(i)) return;
+  if (!flow) selectPage(i);
+  else if (i !== pos) {
+    selectPage(i);
+    fit2({ id: flow.dataset.anchor, fraction: 0 });
     remember();
-    $('jump').value = pos - 3;
-    viewCut(i, k);
   }
+  if (starEl) return catchStar(starEl);
+  const box = e.target.closest('[data-box]');
+  if (flow) return viewCut(i, +flow.dataset.index);
+  if (v && box) viewCut(i, [...v.querySelectorAll('[data-box]')].indexOf(box));
 });
 listen('full', async () => {
   try {
@@ -408,7 +395,7 @@ function panel(tab = 0, ch = pages[pos - 4]?.ch || 1) {
     html = ids.map(script).join('');
   } else
     html =
-      '<h3>한 장씩 넘겨 보세요</h3><p>화살표를 누르거나 휴대폰에서 좌우로 쓸어 넘겨요. 본문 쪽수를 입력하면 그 장면으로 이동해요. 주소창에서 본문 링크를 복사해 친구에게 보내면 같은 쪽을 펼칠 수 있어요. 두 쪽 화면에서는 책갈피를 꽂을 쪽을 먼저 눌러요.</p><h3>수업 모드</h3><p>단원별 추천 문제를 띄운 뒤 힌트와 정답을 나누어 엽니다. 차시에서 136개 수업의 예시 문제를 선택할 수 있습니다. 1분을 누르면 시간을 재고 다시 누르면 멈춥니다. 수업을 다시 누르면 책으로 돌아옵니다.</p><h3>미션과 컷 보기</h3><p>세로 보기에서는 한 층을 이어 읽습니다. 컷을 누르면 크게 열립니다. 층별 미션에서 기초·기본·도전을 고르고 그림과 풀이를 필요할 때 여세요. 숨은 별은 수집함에서 찾습니다. 듣기에는 기기의 한국어 음성이 필요합니다.</p><h3>화면과 단축키</h3><p>← → 쪽 넘기기　B 책갈피　T 목차　F 전체 화면　+ − 확대와 축소　0 화면 맞춤　Home 표지　End 뒤표지</p><p>확대하면 손가락이나 스크롤로 이동해요. 시스템에서 동작 줄이기를 켜면 넘김 효과가 사라져요.</p><h3>이 책에 대하여</h3><p>초등 수학 5학년 창작 만화. 본문 240쪽과 앞뒤 8쪽. 이야기 속 수학을 중심으로 읽고, 실제 도형이나 개수는 단서 칸에서 확인하세요.</p><p>글꼴은 배달의민족 주아체와 Black Han Sans를 사용했어요. 삽화는 생성형 AI로 이 책을 위해 제작했습니다. 읽던 쪽과 책갈피는 현재 브라우저에만 저장되며 파일 이동이나 설정에 따라 유지되지 않을 수 있어요.</p>';
+      '<h3>웹툰 읽기</h3><p>휴대폰에서는 본문을 위아래로 이어 읽어요. 위로 조금 돌아가거나 메뉴를 누르면 독서 도구가 다시 보여요. 책 보기에서는 화살표나 좌우 쓸기로 넘겨요. 본문 쪽수를 입력하면 그 장면으로 이동해요. 주소창에서 본문 링크를 복사해 친구에게 보내면 같은 쪽을 펼칠 수 있어요. 두 쪽 화면에서는 책갈피를 꽂을 쪽을 먼저 눌러요.</p><h3>수업 모드</h3><p>읽고 있는 장면에서 수업을 시작합니다. 추천 문제 또는 차시 목록에서 136개 차시 중 하나를 고르고 힌트와 정답을 차례로 열어 보세요. 펜을 다시 누르면 판서가 끝납니다. 학생 QR로 해당 본문을 공유할 수 있습니다. 1분을 누르면 시간을 재고 다시 누르면 멈춥니다. 수업 종료를 누르면 읽던 곳으로 돌아옵니다.</p><h3>미션과 컷 보기</h3><p>세로 보기에서는 한 층을 이어 읽습니다. 컷을 누르면 크게 열립니다. 층별 미션에서 기초·기본·도전을 고르고 그림과 풀이를 필요할 때 여세요. 기본 미션에서는 방법과 숫자를 모두 맞혀야 해요. 숨은 별은 수집함에서 찾습니다. 듣기에는 기기의 한국어 음성이 필요합니다.</p><h3>화면과 단축키</h3><p>← → 쪽 넘기기　B 책갈피　T 목차　F 전체 화면　+ − 확대와 축소　0 화면 맞춤　Home 표지　End 뒤표지</p><p>확대하면 손가락이나 스크롤로 이동해요. 시스템에서 동작 줄이기를 켜면 넘김 효과가 사라져요.</p><h3>이 책에 대하여</h3><p>초등 수학 5학년 창작 만화. 본문 240쪽과 앞뒤 8쪽. 이야기 속 수학을 중심으로 읽고, 실제 도형이나 개수는 단서 칸에서 확인하세요.</p><p>글꼴은 배달의민족 주아체와 Black Han Sans를 사용했어요. 삽화는 생성형 AI로 이 책을 위해 제작했습니다. 읽던 쪽과 책갈피는 현재 브라우저에만 저장되며 파일 이동이나 설정에 따라 유지되지 않을 수 있어요.</p>';
   $('panels').innerHTML = html;
   $('panels').scrollTop = 0;
   if ($('selectChapter')) $('selectChapter').onchange = (e) => panel(1, +e.target.value);
@@ -469,7 +456,10 @@ let start = null,
 $('tray').addEventListener(
   'touchstart',
   (e) => {
-    start = scale <= 1 && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+    start =
+      !teacher && (mode2 !== 'scroll' || !bodyPage(pos)) && scale <= 1 && e.touches.length === 1
+        ? [e.touches[0].clientX, e.touches[0].clientY]
+        : null;
   },
   { passive: true },
 );
@@ -484,11 +474,14 @@ $('tray').addEventListener(
   },
   { passive: true },
 );
-window.addEventListener('resize', () => {
-  clearTimeout(resize);
-  resize = setTimeout(() => refresh(), 80);
+window.addEventListener('resize', updateLayout);
+$('tray').addEventListener('scroll', watchRiver, { passive: true });
+listen('menus', () => showMenus(true));
+window.addEventListener('pagehide', () => {
+  if (document.body.dataset.ready) remember();
 });
-let mode2 = 'page',
+modeChoice = ['page', 'scroll'].includes(st.modeChoice) ? st.modeChoice : '';
+let mode2 = modeChoice || (phoneLayout() ? 'scroll' : 'page'),
   grade = 1,
   phase = 0,
   lessonId = '',
@@ -504,7 +497,7 @@ let mode2 = 'page',
   frameN = 4,
   cut = 0,
   opened = false;
-const chapter = () => pages[pos - 4]?.ch || 1,
+const chapter = currentChapter,
   keyOf = (c = quest, l = grade) => c + '-' + l,
   curG = () => guides[chapter() - 1],
   lastBody = (i) => Math.max(4, Math.min(243, i));
@@ -530,93 +523,11 @@ function studyVisual(v, w = 755, h = 219) {
   if (v.startsWith('@')) return diagram(v, w / 2, h / 2, w - 36, h - 31);
   return math(v, w / 2, h / 2, w - 35, 47);
 }
-function classPage() {
-  let n = chapter(),
-    u = units[n - 1],
-    a = curG(),
-    l = book.lessons.find((t) => t.id === lessonId),
-    v = l ? { ...a, question: l.task, answer: l.expected, hint: l.strategy, talk: l.prompt, visual: '' } : a;
-  let s =
-    rect(0, 0, 888, 1260, '#fffaf0') +
-    rect(0, 0, 888, 138, INK) +
-    tx('B' + n + '   ' + u.math, 45, 49, 42, YEL, 682, 'Jua', 'start') +
-    tx('본문 ' + (pos - 3) + '쪽', 842, 48, 29, 'white', 180, 'Jua', 'end') +
-    tx(
-      l ? l.concept + '  ·  ' + l.standard : '장면 탐구   ·   ' + u.title,
-      46,
-      103,
-      30,
-      '#f0e7ff',
-      790,
-      'Jua',
-      'start',
-    );
-  s +=
-    heroArt(pages[pos - 4], 37, 159, 814, 292) +
-    rect(37, 159, 814, 292, 'none', 4, INK, 5) +
-    rect(53, 175, 168, 50, INK, 24) +
-    tx('함께 풀기', 137, 200, 28, YEL, 138);
-  s += block(v.question, 444, 557, 785, 170, 42, INK) + rect(43, 666, 802, 232, '#f4e9d3', 22);
-  if (v.visual) s += g('translate(66 673)', studyVisual(v.visual));
-  else s += block('먼저 필요한 조건을 찾아 친구와 이야기해 보세요.', 444, 780, 708, 171, 39, INK);
-  s +=
-    rect(43, 923, 802, 284, phase === 2 ? '#dcf6ed' : phase === 1 ? '#e8e4ff' : INK, 25) +
-    tx(
-      ['01  생각할 시간', '02  힌트', '03  풀이와 정답'][phase],
-      444,
-      969,
-      35,
-      phase ? INK : YEL,
-      721,
-      'Black',
-    ) +
-    block(
-      [v.talk, v.hint, v.answer][phase] || '조건을 다시 확인해 보세요.',
-      444,
-      1095,
-      727,
-      179,
-      36,
-      phase ? INK : 'white',
-    );
-  return svgWrap(s);
-}
 function drawRail() {
   document.body.classList.toggle('classmode', teacher);
-  if (teacher) {
-    $('rail').innerHTML =
-      '<select aria-label="추천 장면" id="pickScene">' +
-      guides
-        .map(
-          (g, j) =>
-            '<option value="' +
-            (j + 1) +
-            '" ' +
-            (j + 1 === chapter() ? 'selected' : '') +
-            '>B' +
-            (j + 1) +
-            ' · ' +
-            units[j].math +
-            '</option>',
-        )
-        .join('') +
-      '</select>' +
-      btn('lessons', '차시') +
-      btn('watch', until > 0 ? '남은 시간' : '1분') +
-      btn('goHint', '힌트', phase === 1) +
-      btn('goAnswer', '정답', phase === 2) +
-      btn('hideAll', '문제', phase === 0);
-    $('pickScene').onchange = (e) => jump(guides[+e.target.value - 1].n + 3, false);
-    listen('lessons', lessonList);
-    listen('watch', timer);
-    listen('goHint', () => changePhase(1));
-    listen('goAnswer', () => changePhase(2));
-    listen('hideAll', () => changePhase(0));
-    clockText();
-    return;
-  }
+  if (teacher) return teacherTools();
   $('rail').innerHTML =
-    btn('mode2', mode2 === 'page' ? '세로 보기' : '책 보기') +
+    btn('mode2', mode2 === 'page' || !bodyPage(pos) ? '세로 보기' : '책 보기') +
     btn('openCut', '컷 확대') +
     '<i></i>' +
     btn('speak', activeVoice ? '멈춤' : '듣기') +
@@ -627,7 +538,7 @@ function drawRail() {
     new Set([...won].map((x) => x.split('-')[0])).size +
     ' / 12</small>';
   listen('mode2', () => {
-    mode2 = mode2 === 'page' ? 'scroll' : 'page';
+    modeChoice = mode2 = mode2 === 'page' || !bodyPage(pos) ? 'scroll' : 'page';
     if (!bodyPage(pos)) pos = 4;
     scale = 1;
     refresh();
@@ -687,7 +598,10 @@ function lessonList() {
     if (b.dataset.floor) jump(guides[+b.dataset.floor - 1].n + 3, false);
     else {
       let l = book.lessons.find((t) => t.id === b.dataset.lesson);
-      jump(l.n + 3, false);
+      clearInterval(tick);
+      until = 0;
+      phase = 0;
+      resetInk();
       pos = l.n + 3;
       lessonId = l.id;
       refresh();
@@ -806,69 +720,31 @@ function catchStar(t) {
   tell('B' + c + ' 별 조각을 찾았어!  ' + found.size + ' / 12');
   t.setAttribute('opacity', '.4');
 }
-function river() {
-  let c = chapter(),
-    first = (c - 1) * 20 + 4;
-  return Array.from({ length: 20 }, (_, j) => {
-    let i = first + j;
-    return (
-      '<div data-sheet="' +
-      i +
-      '" class="cutline">B' +
-      c +
-      '    ·    ' +
-      (i - 3) +
-      '쪽</div>' +
-      cutNodes(i)
-        .map((v, k) => single(v, i, k))
-        .join('')
-    );
-  }).join('');
-}
-$('tray').addEventListener(
-  'scroll',
-  () => {
-    if (teacher || mode2 !== 'scroll' || !bodyPage(pos) || !$('book').classList.contains('river')) return;
-    let target = $('tray').getBoundingClientRect().top + 50,
-      c = [...$('book').querySelectorAll('[data-sheet]')]
-        .filter((e) => e.getBoundingClientRect().top <= target)
-        .at(-1);
-    if (c && pos !== +c.dataset.sheet) {
-      pos = +c.dataset.sheet;
-      ids = [pos];
-      $('jump').value = pos - 3;
-      $('seek').value = pos;
-      $('status').textContent = Math.round((pos / 247) * 100) + '%';
-      $('save').setAttribute('aria-pressed', bookmarks.has(pos));
-      read.add(pos);
-      remember();
-    }
-  },
-  { passive: true },
-);
 function extra() {
   drawRail();
-  let r = pages[pos - 4];
+  const b = $('book');
   if (teacher) {
+    $('now').textContent = '수업  ·  B' + chapter() + '  ·  ' + (pos - 3) + '쪽';
     $('prev').disabled = $('back').disabled = chapter() === 1;
     $('next').disabled = $('forward').disabled = chapter() === 12;
-    $('book').innerHTML = classPage();
-    $('reveal').hidden = false;
-    $('reveal').textContent = ['힌트 보기', '정답 보기', '다시 풀기'][phase];
-  } else if (r && mode2 === 'scroll') {
-    $('book').className = 'river';
-    $('book').innerHTML = river();
+    $('reveal').textContent = (
+      freeScene() ? ['대사 보기', '단서 보기', '다시 보기'] : ['힌트 보기', '정답 보기', '다시 풀기']
+    )[phase];
+    b.className = 'board';
+    b.style.width = '';
+    b.style.height = '';
+    b.innerHTML = classPage();
+    bindInk();
+    return;
   }
-  if (!teacher) for (let i of ids) if (bodyPage(i)) read.add(i);
-}
-function fit2() {
-  if (mode2 === 'scroll' && !teacher && bodyPage(pos)) {
-    let b = $('book');
-    b.style.height = 'auto';
-    b.style.width = Math.round(Math.min(610, $('desk').clientWidth - 14) * scale) + 'px';
-    let e = b.querySelector('[data-sheet="' + pos + '"]');
-    if (e) $('tray').scrollTop = e.offsetTop;
+  $('back').ariaLabel = '이전 장';
+  $('forward').ariaLabel = '다음 장';
+  if (bodyPage(pos) && mode2 === 'scroll') {
+    b.className = 'river';
+    b.innerHTML = river();
   }
+  for (const i of ids) if (bodyPage(i)) read.add(i);
+  syncPosition();
 }
 function stopVoice() {
   voiceRun++;
@@ -1060,6 +936,11 @@ function openQuest(c, l = grade) {
     '</div><div class="prompt">' +
     esc(t.q) +
     '</div>';
+  if (c === 11 && l === 1)
+    body +=
+      '<div class="netQuestion" role="img" aria-label="가로 세 칸 세로 두 줄, 왼쪽 안쪽 교차점에 빨간 점">' +
+      svgWrap(studyVisual(t.visual, 540, 189), 0, 0, 540, 189) +
+      '</div>';
   if (l === 1)
     body +=
       '<h3>어느 길로 갈까?</h3><div class="flex">' +
@@ -1068,67 +949,117 @@ function openQuest(c, l = grade) {
         : choice(v.wrong, false) + choice(v.right, true)) +
       '</div><div id="fork" aria-live="polite"></div>';
   body +=
-    '<form id="guess" class="flex"><input type="text" required maxlength="14" inputmode="decimal" id="value" autocomplete="off" placeholder="숫자만" aria-label="답을 숫자로 입력"><button class="action" type="submit">확인</button></form><div id="result" role="status"></div><div class="flex"><button id="guide1">① 그림</button><button id="guide2">② 방법</button><button id="guide3">③ 풀이</button></div><div id="help" aria-live="polite"></div><div class="flex"><button id="tryIt">직접 조작하기</button><button id="storyGo">본문 ' +
+    '<form id="guess" class="flex"><input type="text" required maxlength="14" inputmode="decimal" id="value" autocomplete="off" placeholder="숫자만" aria-label="답을 숫자로 입력"><button class="action" type="submit">확인</button></form><div id="result" role="status" tabindex="-1"></div><div class="flex"><button id="guide1">① 그림</button><button id="guide2">② 방법</button><button id="guide3">③ 풀이</button></div><div id="help" aria-live="polite"></div><div class="flex"><button id="tryIt">직접 조작하기</button><button id="storyGo">본문 ' +
     v.n +
     '쪽</button></div><div id="practice"></div>';
   openLab(v.title, body);
   $('questSel').onchange = (e) => openQuest(+e.target.value);
-  $('labBody').onclick = (e) => {
-    let d = e.target.closest('button')?.dataset;
-    if (!d) return;
-    if (d.level !== undefined) openQuest(c, +d.level);
-    if (d.path) {
-      let ok = d.path === 'yes';
-      $('fork').innerHTML =
-        cutFeedback(c, ok) +
-        '<div class="response ' +
-        (ok ? '' : 'oops') +
-        '">' +
-        (ok
-          ? '짝이  ·  찰칵! 안쪽 문이 열렸어. 이번엔 숫자를 넣어 보자.'
-          : '도윤  ·  ' + esc(v.feedback) + ' 다른 길로 가 볼까?') +
-        '</div>';
-      if (!ok) {
-        errors.add(k);
-        remember();
-      }
-    }
-  };
-  $('guess').onsubmit = (e) => {
-    e.preventDefault();
-    let raw = $('value').value.trim(),
-      a = Number(raw);
-    if (!/^(?:\d+\.?\d*|\.\d+)$/.test(raw)) {
-      $('result').innerHTML = '<p>단위를 빼고 숫자만 써 줘.</p>';
-      return;
-    }
-    let ok = Math.abs(a - Number(t.ans)) < 1e-9;
+  let method = null,
+    pending = false;
+  const field = $('value'),
+    result = $('result');
+  const record = (ok) => {
     if (ok) {
       won.add(k);
       errors.delete(k);
     } else errors.add(k);
-    let msg = ok
-      ? '짝이  ·  맞았어! ' + v.prize + ' 획득. ' + t.answer
-      : l === 1 && a === Number(v.trap)
-        ? '도윤  ·  ' + v.feedback
-        : '서아  ·  한 번 더 해 볼까? ' + t.hint;
-    $('result').innerHTML =
+    const level = $('labBody').querySelector('[data-level="' + l + '"]');
+    level.textContent = ['기초', '기본', '도전'][l] + (won.has(k) ? ' ✓' : '');
+    drawRail();
+    return remember();
+  };
+  function feedback(type, text, buttons = '') {
+    result.innerHTML =
       '<div class="response ' +
-      (ok ? '' : 'oops') +
+      (type === 'ok' ? '' : 'oops') +
       '">' +
-      esc(msg) +
+      '<b>' +
+      (type === 'ok' ? '✓ 정답' : type === 'method' ? '풀이 방법을 확인해 봐' : '한 번 더!') +
+      '</b> ' +
+      esc(text) +
       '</div>' +
-      (ok
-        ? '<div class="flex"><button id="moreQuest">' +
-          (l === 2 ? '다음 층' : '다음 단계') +
-          '</button><button id="toBag">내 수집함</button></div>'
-        : '');
-    if (ok) {
+      buttons;
+    if ($('moreQuest')) {
       listen('moreQuest', () => openQuest(l === 2 ? (c % 12) + 1 : c, (l + 1) % 3));
       listen('toBag', bag);
     }
-    if (!remember()) $('result').innerHTML += '<p>이 창을 닫기 전까지만 기억해요.</p>';
-    drawRail();
+    if ($('rechoose'))
+      listen('rechoose', () => {
+        const row = $('labBody').querySelector('[data-path]').parentElement;
+        row.querySelector('button').focus({ preventScroll: true });
+        row.scrollIntoView({ block: 'center' });
+      });
+    field.blur();
+    const reveal = () => {
+      if (!result.isConnected || !result.textContent) return;
+      result.focus({ preventScroll: true });
+      result.scrollIntoView({ block: 'nearest' });
+    };
+    requestAnimationFrame(reveal);
+    setTimeout(() => {
+      if (document.activeElement === result) reveal();
+    }, 320);
+  }
+  function checkAnswer() {
+    const raw = field.value.trim(),
+      a = Number(raw);
+    if (!/^(?:\d+\.?\d*|\.\d+)$/.test(raw)) return feedback('input', '단위를 빼고 숫자만 써 줘.');
+    const numeric = Math.abs(a - Number(t.ans)) < 1e-9;
+    const needsMethod = l === 1 && method !== true;
+    pending = numeric && needsMethod;
+    const ok = numeric && !needsMethod,
+      saved = record(ok);
+    if (ok) {
+      if ($('fork')) $('fork').replaceChildren();
+      feedback(
+        'ok',
+        '짝이  ·  맞았어! ' + v.prize + ' 획득. ' + t.answer,
+        '<div class="flex"><button id="moreQuest">' +
+          (l === 2 ? '다음 층' : '다음 단계') +
+          '</button><button id="toBag">내 수집함</button></div>',
+      );
+    } else if (pending) {
+      feedback(
+        'method',
+        '숫자는 맞아! 입력한 값은 남겨 뒀어. ' +
+          (method === null ? '위에서 풀이 방법도 골라 줘.' : '풀이 방법만 다시 골라 보자.'),
+        '<button id="rechoose">방법 고르기 ↑</button>',
+      );
+    } else
+      feedback(
+        'error',
+        (l === 1 && a === Number(v.trap) ? v.feedback : t.hint) +
+          (needsMethod ? ' 풀이 방법도 확인해 봐.' : ''),
+      );
+    if (!saved) result.insertAdjacentHTML('beforeend', '<p>이 창을 닫기 전까지만 기억해요.</p>');
+  }
+  field.oninput = () => {
+    pending = false;
+    result.replaceChildren();
+  };
+  $('labBody').onclick = (e) => {
+    const d = e.target.closest('button')?.dataset;
+    if (!d) return;
+    if (d.level !== undefined) return openQuest(c, +d.level);
+    if (!d.path) return;
+    method = d.path === 'yes';
+    for (const b of $('labBody').querySelectorAll('[data-path]'))
+      b.setAttribute('aria-pressed', b.dataset.path === d.path);
+    if (pending && method) return checkAnswer();
+    result.replaceChildren();
+    $('fork').innerHTML =
+      '<div class="response ' +
+      (method ? '' : 'oops') +
+      '">' +
+      (method
+        ? '짝이  ·  좋아! 이제 숫자를 확인하자.'
+        : '도윤  ·  ' + esc(v.feedback) + ' 다른 길로 가 볼까?') +
+      '</div>';
+    if (!method) record(false);
+  };
+  $('guess').onsubmit = (e) => {
+    e.preventDefault();
+    checkAnswer();
   };
   listen('guide1', () => ($('help').innerHTML = svgWrap(studyVisual(t.visual, 540, 189), 0, 0, 540, 189)));
   listen('guide2', () => ($('help').innerHTML = lineOf('방법', t.hint)));
@@ -1142,189 +1073,9 @@ function openQuest(c, l = grade) {
       $('practice').innerHTML = '';
       return;
     }
-    practice(c);
+    practice(c, l);
     $('practice').scrollIntoView({ block: 'nearest' });
   });
-}
-function practice(c) {
-  let b = $('practice'),
-    z = (s) => '<div class="tool">' + s + '</div>';
-  if (c === 11) {
-    b.innerHTML = z(
-      '<p>전개도를 접어 마주 보는 면의 번호를 찾아 봐.</p><div class="cubeArea"><div id="netModel">' +
-        Array.from({ length: 6 }, (_, i) => '<div class="face">' + (i + 1) + '</div>').join('') +
-        '</div></div><div class="flex"><button id="fold">접기</button><button id="spin">돌리기</button><button id="unfold">펼치기</button></div>',
-    );
-    let folded = false,
-      rot = 32;
-    function show() {
-      $('netModel').style.transform = folded
-        ? 'rotateX(-26deg) rotateY(' + rot + 'deg)'
-        : 'translateX(-27px)';
-      [...$('netModel').children].forEach((el, j) => {
-        el.style.transform =
-          'translate(-50%,-50%) ' +
-          (folded
-            ? [
-                'rotateY(-90deg)',
-                'rotateY(0deg)',
-                'rotateY(90deg)',
-                'rotateY(180deg)',
-                'rotateX(90deg)',
-                'rotateX(-90deg)',
-              ][j] + ' translateZ(27.5px)'
-            : 'translate(' + (j < 4 ? (j - 1) * 55 : 0) + 'px,' + (j < 4 ? 0 : j === 4 ? -55 : 55) + 'px)');
-      });
-    }
-    listen('fold', () => {
-      folded = true;
-      show();
-    });
-    listen('unfold', () => {
-      folded = false;
-      show();
-    });
-    listen('spin', () => {
-      folded = true;
-      rot += 90;
-      show();
-    });
-    show();
-    return;
-  }
-  if (c === 7 || c === 9 || c === 2) {
-    let [a, d, m] = c === 7 ? [128, 152, 130] : c === 9 ? [1, 4, 1] : [0, 24, 0];
-    b.innerHTML = z(
-      '<p>' +
-        (c === 7
-          ? '키를 옮겨 두 경계를 살펴봐.'
-          : c === 9
-            ? '축 오른쪽 점을 옮겨 거울 규칙을 확인해.'
-            : '시계를 돌려 두 신호를 맞춰 봐.') +
-        '</p><div id="toolDraw"></div><input style="width:100%" id="slider" aria-label="눈금 옮기기" type="range" min="' +
-        a +
-        '" max="' +
-        d +
-        '" value="' +
-        m +
-        '"><div id="toolInfo"></div>',
-    );
-    function show() {
-      let n = +$('slider').value,
-        v = c === 7 ? '@range:130,150,1,0' : c === 9 ? '@trial:1,' + n : '@steps:4,6,24';
-      $('toolDraw').innerHTML = svgWrap(studyVisual(v, 565, 166), 0, 0, 565, 166);
-      $('toolInfo').textContent =
-        c === 7
-          ? n + 'cm  ·  ' + (n >= 130 && n < 150 ? '탑승 가능' : '조건을 다시 읽어 봐.')
-          : c === 9
-            ? '오른쪽 ' + n + '칸  ·  차이 ' + (n - 1) + '칸'
-            : n +
-              '초  ·  ' +
-              (!n ? '출발' : n % 4 && n % 6 ? '조용해' : (!(n % 4) ? '둥! ' : '') + (!(n % 6) ? '챙!' : ''));
-    }
-    $('slider').oninput = show;
-    show();
-    return;
-  }
-  if (c === 12) {
-    let arr = [5, 3, 4, 0],
-      holding = -1;
-    function redraw() {
-      b.innerHTML = z(
-        '<p>보낼 접시와 받을 접시를 차례로 눌러 별 한 개를 옮겨 봐.</p>' +
-          svgWrap(studyVisual('@mean:' + arr.join(','), 470, 172), 0, 0, 470, 172) +
-          '<div class="flex">' +
-          arr
-            .map(
-              (val, j) =>
-                '<button aria-pressed="' +
-                (holding === j) +
-                '" data-dish="' +
-                j +
-                '">' +
-                (j + 1) +
-                '번</button>',
-            )
-            .join('') +
-          '</div><p>' +
-          (arr.every((v) => v === arr[0])
-            ? '고르게 나눴어!'
-            : holding >= 0
-              ? '받을 접시를 골라.'
-              : '별이 있는 접시를 골라.') +
-          '</p>',
-      );
-      b.querySelectorAll('[data-dish]').forEach(
-        (el) =>
-          (el.onclick = () => {
-            let i = +el.dataset.dish;
-            if (holding < 0) {
-              if (arr[i] > 0) holding = i;
-            } else {
-              if (arr[i] < 8) {
-                arr[holding]--;
-                arr[i]++;
-              }
-              holding = -1;
-            }
-            redraw();
-          }),
-      );
-    }
-    redraw();
-    return;
-  }
-  let count = { 1: 8, 3: 4, 4: 12, 5: 12, 6: 10, 8: 12, 10: 8 }[c],
-    unit = {
-      1: '떡꼬치 한 개',
-      3: '한 번에 3명',
-      4: '한 판의 1/12',
-      5: '한 컵의 1/12',
-      6: '밑변 1m에 해당하는 삼각형 넓이 3m²',
-      8: '잎의 1/12',
-      10: '기름 0.01L',
-    }[c],
-    rows = c === 8 ? 4 : c === 1 ? 2 : 1;
-  b.innerHTML = z(
-    '<p>한 칸은 ' +
-      unit +
-      '야. 누르면 칠해지고 다시 누르면 지워져.</p>' +
-      Array.from(
-        { length: rows },
-        (_, i) =>
-          '<div class="slots">' +
-          Array.from(
-            { length: count / rows },
-            (_, j) =>
-              '<button aria-pressed="false" aria-label="' +
-              ((i * count) / rows + j + 1) +
-              '번째 칸">·</button>',
-          ).join('') +
-          '</div>',
-      ).join('') +
-      '<p id="toolInfo">0칸</p>',
-  );
-  b.querySelectorAll('button').forEach(
-    (el) =>
-      (el.onclick = () => {
-        let sel = el.getAttribute('aria-pressed') !== 'true';
-        el.setAttribute('aria-pressed', sel);
-        el.textContent = sel ? '●' : '·';
-        let m = b.querySelectorAll('[aria-pressed=true]').length;
-        $('toolInfo').textContent =
-          m +
-          '칸  ·  ' +
-          (c === 10
-            ? (m / 100).toFixed(2) + 'L'
-            : c === 3
-              ? m * 3 + '명'
-              : c === 1
-                ? m + '개'
-                : c === 6
-                  ? m * 3 + 'm²'
-                  : m + '/12');
-      }),
-  );
 }
 $('focus').addEventListener('close', () => {
   $('frame').innerHTML = '';
@@ -1337,17 +1088,6 @@ $('book').addEventListener('keydown', (e) => {
     catchStar(star);
   }
 });
-function cutFeedback(c, yes) {
-  let rel = (
-      yes ? [18, 18, 18, 18, 17, 18, 18, 18, 18, 18, 17, 18] : [8, 4, 4, 3, 4, 9, 6, 11, 11, 8, 13, 5]
-    )[c - 1],
-    r = pages[(c - 1) * 20 + rel - 1];
-  return (
-    '<div style="border-radius:15px;overflow:hidden;margin:5px auto 10px">' +
-    svgWrap(heroArt(r, 0, 0, 480, 178), 0, 0, 480, 178) +
-    '</div>'
-  );
-}
 function bigMath(r) {
   let visual = r.top.startsWith('@'),
     W = 510,
@@ -1386,15 +1126,14 @@ function openLink() {
   const n = linkedPage();
   if (n === null) return;
   for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  teacher = false;
-  mode2 = 'page';
+  if (teacher) toggleClass();
   scale = 1;
   jump(n, false);
 }
 ready().then(() => {
   const n = linkedPage();
   if (n !== null) pos = n;
-  refresh();
+  refresh(0, st.pos === pos ? st.anchor : null);
   if (n === null && pos && st.pos) tell('읽던 곳을 열었어요.');
   window.addEventListener('hashchange', openLink);
   document.body.dataset.ready = 'yes';

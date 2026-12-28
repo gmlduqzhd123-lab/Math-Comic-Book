@@ -76,6 +76,7 @@ function pane(box, kind, markup) {
   return '<g data-box="' + box.join(' ') + '" data-kind="' + kind + '">' + markup + '</g>';
 }
 function heroArt(r, x, y, w, h, alt = false) {
+  if (!alt && r.actionArt) return pic(r.actionArt[0], r.actionArt[1], x, y, w, h);
   if (!alt && r.custom && /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(r.custom))
     return (
       '<image href="' +
@@ -383,6 +384,7 @@ function comic(r) {
   if (r.p === 19 || pano || [84, 177, 183, 213, 225, 188, 236, 237, 138, 139, 159, 218, 219].includes(r.n))
     mode = 0;
   if ([213, 225].includes(r.n)) mode = 1;
+  if (r.actionArt) mode = 0;
   let H =
     mode === 0
       ? 436
@@ -399,6 +401,7 @@ function comic(r) {
                 : 423;
   if (pano) H = 608;
   if ([84, 177, 213, 225].includes(r.n)) H = 409;
+  if (r.actionArt) H = 520;
   let V = bot - y - H - hh - 32,
     u = 390 + ((r.ch % 3) - 1) * 26;
   if (mode === 1 || mode === 4) {
@@ -514,7 +517,7 @@ function cover(label = '초등 수학 5  ·  1학기 + 2학기') {
     sfx('우리 학교 지하에', 444, 137, 86, 760, 'white', -3) +
     sfx('12층이 있다고?!', 444, 246, 115, 810, YEL, -3) +
     rect(177, 1179, 534, 54, INK, 28) +
-    tx('개정판 2.0   ·   사라진 축제와 양말의 비밀', 444, 1205, 30, 'white', 480)
+    tx('개정판 3.0   ·   사라진 축제와 양말의 비밀', 444, 1205, 30, 'white', 480)
   );
 }
 function intro(kind) {
@@ -627,7 +630,7 @@ function endPage(z) {
             tx(k, 105, 715 + i * 164, 37, YEL, 94) + block(v, 500, 715 + i * 164, 607, 137, 32, 'white'),
         )
         .join('') +
-      tx('2022 개정 수학과 교육과정 연계  ·  창작 학습 만화  ·  개정 2.0', 444, 1194, 25, 'white')
+      tx('2022 개정 수학과 교육과정 연계  ·  창작 학습 만화  ·  개정 3.0', 444, 1194, 25, 'white')
     );
   let start = (z - 244) * 6;
   s += tx(z - 243 + '학기  ·  돌아보기', 48, 97, 58, YEL, 788, 'Black', 'start');
