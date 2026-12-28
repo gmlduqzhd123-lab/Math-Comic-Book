@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-qr-url="https://gmlduqzhd123-lab.github.io/Math-Comic-Book/" data-qr-name="우리 학교 지하에 12층이 있다고?!">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -17,15 +17,21 @@
     />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:url" content="https://gmlduqzhd123-lab.github.io/Math-Comic-Book/" />
-    <meta property="og:image" content="https://gmlduqzhd123-lab.github.io/Math-Comic-Book/preview.png" />
-    <meta
-      property="og:image:alt"
-      content="우리 학교 지하에 12층이 있다고?! 표지와 분수, 대칭 단원 미리보기"
-    />
+    <meta property="og:image" content="https://gmlduqzhd123-lab.github.io/Math-Comic-Book/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="지하 12층 수학 웹툰" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://gmlduqzhd123-lab.github.io/Math-Comic-Book/og-image.jpg" />
+    <meta name="apple-mobile-web-app-title" content="지하 12층 수학" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="preload" href="./font/Jua.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./font/BlackHanSans.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./reader.css?v=3" />
+    <link rel="stylesheet" href="./reader.css?v=3.1" />
+    <script defer src="./ys-install.js"></script>
+    <script defer src="./ys-qr.js"></script>
     <script defer src="./js/book.js?v=3"></script>
     <script defer src="./js/illustrations.js?v=3"></script>
     <script defer src="./js/missions.js?v=3"></script>
@@ -35,7 +41,7 @@
     <script defer src="./js/activities.js?v=3"></script>
     <script defer src="./js/reading.js?v=3"></script>
     <script defer src="./js/classroom.js?v=3"></script>
-    <script defer src="./js/reader.js?v=3"></script>
+    <script defer src="./js/reader.js?v=3.1"></script>
   </head>
   <body>
     <header>
@@ -58,7 +64,9 @@
           <span class="hideSm">대사</span>
         </button>
         <button id="teach" title="수업 모드" data-i="teach" aria-pressed="false">수업</button>
-        <button id="full" title="전체 화면" aria-label="전체 화면" data-i="full"></button>
+        <button id="full" title="전체 화면" aria-label="전체 화면" data-i="full"></button
+        ><button class="ys" data-ys-install aria-label="앱 설치">📲 <span class="ysWide">앱 </span>설치</button
+        ><button class="ys" data-qr aria-label="QR 코드로 접속">📱 QR</button>
       </nav>
     </header>
     <nav id="rail" aria-label="보기와 탐구"></nav>
@@ -85,6 +93,10 @@
       </div>
       <button id="prev" aria-label="이전" data-i="left"></button
       ><button id="next" aria-label="다음" data-i="right"></button>
+      <p id="credit">
+        © 2026 엽쌤. All rights reserved. ·
+        <a href="https://gmlduqzhd123-lab.github.io/YScode/">엽쌤의 다른 앱 보기 →</a>
+      </p>
     </main>
     <footer>
       <div id="inkTools" aria-label="판서 도구"></div>
@@ -124,6 +136,13 @@
       </div>
       <div id="tabs"></div>
       <div id="panels"></div>
+      <div id="drawerFoot">
+        <button data-ys-install>📲 앱 설치</button><button data-qr>📱 QR</button>
+        <p>
+          © 2026 엽쌤. All rights reserved. ·
+          <a href="https://gmlduqzhd123-lab.github.io/YScode/">엽쌤의 다른 앱 보기 →</a>
+        </p>
+      </div>
     </dialog>
   </body>
 </html>

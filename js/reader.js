@@ -126,6 +126,7 @@ function refresh(direction = 0, anchor = null) {
     );
     a.onfinish = () => paper.remove();
   }
+  document.body.classList.toggle('atCover', pos === 0);
   $('teach').setAttribute('aria-pressed', teacher);
   $('teach').lastChild.textContent = teacher ? '수업 종료' : '수업';
   $('teach').title = teacher ? '읽던 곳으로 돌아가기' : '이 장면으로 수업하기';
@@ -146,7 +147,7 @@ function size() {
     b = $('book'),
     tray = $('tray');
   let pad = innerWidth > 820 && innerHeight > 520 ? 136 : 10,
-    safe = 0,
+    safe = pos === 0 ? $('credit').offsetHeight : 0,
     h = Math.min(desk.clientHeight - 18 - safe, ((desk.clientWidth - pad) * 1260) / (888 * n)) * scale;
   b.style.height = h + 'px';
   b.style.width = ((h * 888) / 1260) * n + 'px';
@@ -402,6 +403,8 @@ function panel(tab = 0, ch = pages[pos - 4]?.ch || 1) {
   if (!$('drawer').open) $('drawer').showModal();
 }
 listen('drawer', (e) => {
+  // 설치·QR 창은 목차 창보다 뒤에 뜨므로 목차를 먼저 닫는다
+  if (e.target.closest('[data-ys-install],[data-qr]')) return $('drawer').close();
   let t = e.target.closest('[data-tab],[data-page]');
   if (t) {
     if (t.dataset.tab != null) panel(+t.dataset.tab);
@@ -418,6 +421,7 @@ listen('thumb', () => panel(1));
 listen('contents', () => panel());
 window.addEventListener('keydown', (e) => {
   if (
+    document.querySelector('.yq-back,.ysi-back') ||
     $('lab').open ||
     $('focus').open ||
     e.target?.tagName === 'SELECT' ||
@@ -1138,3 +1142,5 @@ ready().then(() => {
   window.addEventListener('hashchange', openLink);
   document.body.dataset.ready = 'yes';
 });
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
