@@ -1,3 +1,6 @@
+// 네 접시의 원본은 본문 225쪽에 있다. 수업, 그림과 조작 활동에서 같은 순서를 쓴다.
+const plateModel = book.pages[224].top;
+const plateCounts = () => plateModel.split(':')[1].split(',').map(Number);
 const guides = [
   {
     hook: '귀 달린 주문서에서 떡꼬치가 쏟아진다. 두 번 세야 할 것은 무엇일까?',
@@ -542,7 +545,7 @@ const guides = [
     exit: '금빛 두 개와 파랑 두 개에서 무작위로 하나를 뽑고 돌려놓는다. 두 번 모두 파랑이 가능할까?',
     key: '가능하다. 매번 파랑이 나올 가능성은 반반이다. 결과가 반드시 번갈아 나와야 하는 것은 아니다.',
     title: '방송실의 열쇠',
-    visual: '@mean:5,3,4,0',
+    visual: plateModel,
     talk: '빈 접시를 치우면 무슨 질문으로 바뀔까?',
     hint: '각 접시에 한 개씩 별을 나눠 줘. 비어 있던 접시도 자리가 있어.',
     ans: '3',
@@ -558,7 +561,7 @@ const guides = [
         ans: '12',
         answer: '5 + 3 + 4 + 0 = 12개야.',
         hint: '0도 적고 네 수를 모두 더해.',
-        visual: '@mean:5,3,4,0',
+        visual: plateModel,
       },
       {
         q: '접시에 별이 5개, 3개, 4개, 0개 담겨 있어. 한 접시당 별은 평균 몇 개일까?',
@@ -566,14 +569,14 @@ const guides = [
         answer:
           '자료가 0인 접시도 한 개다. (5 + 3 + 4 + 0) ÷ 4 = 3개다. 별이 담긴 접시만 물었다면 평균은 4개다.',
         hint: '각 접시에 한 개씩 별을 나눠 줘. 비어 있던 접시도 자리가 있어.',
-        visual: '@mean:5,3,4,0',
+        visual: plateModel,
       },
       {
         q: '5개, 3개, 4개, 0개가 든 네 접시의 평균을 4개로 올리려면 몇 개가 더 필요할까?',
         ans: '4',
         answer: '필요한 합은 16개야. 지금 12개니까 4개 더 필요해.',
         hint: '필요한 합과 지금의 합을 비교해.',
-        visual: '@mean:5,3,4,0',
+        visual: plateModel,
       },
     ],
     stars: 227,

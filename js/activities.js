@@ -649,7 +649,7 @@ function practice(c, l = grade) {
     }
     return l ? net() : cube();
   }
-  const arr = [5, 3, 4, 0];
+  const arr = plateCounts();
   let index = 0,
     hold = -1,
     added = 0;

@@ -215,7 +215,15 @@ function classPage() {
         answer: l.expected,
         hint: l.strategy,
         talk: l.prompt,
-        visual: l.id === 'M5-16-11' ? '@shape:obt' : '',
+        visual:
+          {
+            'M5-16-11': '@shape:obt',
+            'M5-16-12': '@shape:diamond',
+            'M5-16-13': '@shape:trap',
+            'M5-16-14': '@shape:split',
+            'M5-16-08': '@shape:para',
+            'M5-25-09': '@net:bad',
+          }[l.id] || '',
       }
     : r.n === g.n
       ? g
@@ -226,7 +234,25 @@ function classPage() {
   const step = ['생각해 봐요', general ? '첫 번째 대사' : '힌트', general ? '이야기 속 단서' : '풀이와 정답'][
     phase
   ];
-  const sub = l ? l.period + '차시 · ' + l.concept : r.n === g.n ? '추천 문제' : '지금 장면';
+  const sub = l
+    ? (l.project ? '프로젝트 ' : '') + l.period + '차시 · ' + l.concept
+    : r.n === g.n
+      ? '추천 문제'
+      : '지금 장면';
+  const note =
+    l && phase > 0
+      ? '<div class="coach"><strong>' +
+        (phase === 1 ? '한 걸음 더' : '꼭 확인해') +
+        '</strong> ' +
+        richText(phase === 1 ? l.nextHint : l.check) +
+        '</div>'
+      : '';
+  const scene =
+    (l || (general && phase !== 2)) && countScenes[r.n]
+      ? actorArt(r, 'a', 0, 0, 740, 375)
+      : r.p === spreads[r.ch - 1] + 1
+        ? reaction(r.ch, 0, 0, 740, 375)
+        : heroArt(r, 0, 0, 740, 375);
   return (
     '<div class="boardHead"><strong>' +
     esc(title) +
@@ -234,13 +260,7 @@ function classPage() {
     esc(sub) +
     '</span></div>' +
     '<div class="boardGrid"><div class="sceneHolder">' +
-    svgWrap(
-      r.p === spreads[r.ch - 1] + 1 ? reaction(r.ch, 0, 0, 740, 375) : heroArt(r, 0, 0, 740, 375),
-      0,
-      0,
-      740,
-      375,
-    ) +
+    svgWrap(scene, 0, 0, 740, 375) +
     (figure ? '<div class="boardPic">' + figure + '</div>' : '') +
     '</div><div class="boardText"><h2>' +
     richText(v.question) +
@@ -250,7 +270,9 @@ function classPage() {
     step +
     '</b><p>' +
     richText([v.talk, v.hint, v.answer][phase]) +
-    '</p></div></div></div>' +
+    '</p>' +
+    note +
+    '</div></div></div>' +
     '<canvas id="inkLayer" aria-label="수업 판서 영역"></canvas>'
   );
 }
@@ -261,6 +283,22 @@ function bindInk() {
   $('inkTools').innerHTML =
     btn('pen', '펜') + btn('highlighter', '형광펜') + btn('undoInk', '되돌리기') + btn('clearInk', '지우기');
   let open = null;
+  // 수식은 한 덩어리로, 글은 낱말 단위로 줄바꿈을 추적한다.
+  for (const el of b.querySelectorAll('.boardText h2,.phase > p,.phase .coach')) {
+    for (const node of [...el.childNodes]) {
+      if (node.nodeType !== Node.TEXT_NODE) continue;
+      const parts = node.textContent.split(/(\s+)/).filter(Boolean);
+      node.replaceWith(
+        ...parts.map((text) => {
+          if (!text.trim()) return text;
+          const span = document.createElement('span');
+          span.className = 'inkWord';
+          span.textContent = text;
+          return span;
+        }),
+      );
+    }
+  }
   function choose(tool) {
     inkTool = tool;
     canvas.style.pointerEvents = tool === 'off' ? 'none' : 'auto';
@@ -268,14 +306,82 @@ function bindInk() {
   }
   for (const id of ['pen', 'highlighter']) listen(id, () => choose(inkTool === id ? 'off' : id));
   choose(inkTool);
+  // 첫 점이 가리킨 분수·낱말 또는 그림을 기준으로 획을 옮긴다.
+  // 캔버스 좌표와 구분하여, 세로/가로 배치가 달라져도 재계산할 수 있게 한다.
+  const zones = [
+    '.sceneHolder > svg',
+    '.boardPic svg',
+    '.boardText h2',
+    '.phase > b',
+    '.phase > p',
+    '.phase .coach',
+    '.boardHead strong',
+    '.boardHead span',
+  ];
+  function bounds(el) {
+    const a = el.getBoundingClientRect(),
+      c = canvas.getBoundingClientRect();
+    return { x: a.left - c.left, y: a.top - c.top, w: a.width, h: a.height };
+  }
+  function target({ x, y }) {
+    let anchor = null,
+      best = Infinity;
+    for (const sel of zones) {
+      const el = b.querySelector(sel);
+      if (!el) continue;
+      const box = bounds(el);
+      if (
+        !box.w ||
+        !box.h ||
+        x < box.x - 9 ||
+        y < box.y - 9 ||
+        x > box.x + box.w + 9 ||
+        y > box.y + box.h + 9
+      )
+        continue;
+      if (!anchor) anchor = { sel, index: -1 };
+      const words = el.querySelectorAll('.fraction,.inkWord');
+      words.forEach((word, index) => {
+        const a = bounds(word);
+        const distance = Math.hypot(Math.max(a.x - x, 0, x - a.x - a.w), Math.max(a.y - y, 0, y - a.y - a.h));
+        if (distance < best && distance < 22) {
+          anchor = { sel, index };
+          best = distance;
+        }
+      });
+    }
+    return anchor;
+  }
+  function frame(ref) {
+    const el = ref && b.querySelector(ref.sel);
+    const item = ref?.index >= 0 ? el?.querySelectorAll('.fraction,.inkWord')[ref.index] : el;
+    if (item) {
+      const a = bounds(item);
+      if (a.w && a.h) return a;
+    }
+    return bounds(canvas);
+  }
+  function point(e) {
+    const box = canvas.getBoundingClientRect();
+    return { x: e.clientX - box.left, y: e.clientY - box.top };
+  }
+  function append(e) {
+    const p = point(e),
+      a = frame(open.anchor);
+    open.local.push([(p.x - a.x) / a.w, (p.y - a.y) / a.h]);
+  }
   function paint() {
-    let { width: w, height: h } = canvas;
+    const { width: w, height: h } = canvas,
+      base = bounds(canvas);
+    if (!w || !h || !base.w || !base.h) return;
     ctx.clearRect(0, 0, w, h);
     ctx.lineCap = ctx.lineJoin = 'round';
     for (const entry of ink) {
       const hi = entry.kind === 'highlighter';
       ctx.strokeStyle = hi ? 'rgba(255,195,0,.43)' : '#df2246';
       ctx.lineWidth = Math.max(2, w / 310) * (hi ? 5 : 1);
+      const a = frame(entry.anchor);
+      entry.points = entry.local.map(([x, y]) => [(a.x + x * a.w) / base.w, (a.y + y * a.h) / base.h]);
       ctx.beginPath();
       entry.points.forEach(([x, y], j) => (j ? ctx.lineTo(x * w, y * h) : ctx.moveTo(x * w, y * h)));
       if (entry.points.length === 1) ctx.lineTo(entry.points[0][0] * w + 0.1, entry.points[0][1] * h);
@@ -284,6 +390,7 @@ function bindInk() {
     $('undoInk').disabled = $('clearInk').disabled = !ink.length;
   }
   function resizeBoard() {
+    if (!canvas.isConnected) return;
     const ratio = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(b.clientWidth * ratio);
     canvas.height = Math.round(b.clientHeight * ratio);
@@ -291,25 +398,23 @@ function bindInk() {
   }
   inkObserver?.disconnect();
   inkObserver = new ResizeObserver(resizeBoard);
-  inkObserver.observe(b);
+  for (const el of [b, ...b.querySelectorAll(zones.join(','))]) inkObserver.observe(el);
   resizeBoard();
-  const point = (e) => {
-    const r = canvas.getBoundingClientRect();
-    return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
-  };
   canvas.onpointerdown = (e) => {
     if (!e.isPrimary || e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
-    open = { kind: inkTool, points: [point(e)] };
+    open = { kind: inkTool, anchor: target(point(e)), local: [], points: [] };
+    append(e);
     ink.push(open);
     paint();
   };
   canvas.onpointermove = (e) => {
     if (open && e.isPrimary) {
-      open.points.push(point(e));
+      append(e);
       paint();
     }
   };
+
   canvas.onpointerup =
     canvas.onpointercancel =
     canvas.onlostpointercapture =

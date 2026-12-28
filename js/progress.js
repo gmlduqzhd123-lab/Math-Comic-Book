@@ -67,7 +67,7 @@ function storePlace() {
 }
 function bindProgress() {
   window.addEventListener('storage', (e) => {
-    if (!e.key?.startsWith(progressPrefix) || e.key === placeKey) return;
+    if ((!e.key?.startsWith(progressPrefix) && !e.key?.startsWith(studyKey)) || e.key === placeKey) return;
     try {
       applyItem(records(), e.key, localStorage.getItem(e.key));
     } catch {

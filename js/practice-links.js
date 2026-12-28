@@ -87,7 +87,7 @@ function readDraft() {
       links4[d.c - 1]?.[d.l] &&
       Array.isArray(d.events)
     )
-      draft = d;
+      draft = savedWork(d.c,d.l) || d;
   } catch {}
 }
 function rememberDraft(data) {
@@ -107,6 +107,8 @@ function displayDraft() {
     $('draftLabel').textContent =
       'B' + draft.c + ' ' + ['기초', '기본', '도전'][draft.l] + ' · ' + rangeName(span);
     $('dismissDraft').onclick = () => {
+      const d=savedWork(draft.c,draft.l);
+      if(d)setStudy('draft/'+keyOf(d.c,d.l),{...d,reference:false});
       rememberDraft(null);
       if (mode2 === 'scroll') fit2(lastAnchor);
     };

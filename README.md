@@ -1,10 +1,18 @@
 # 우리 학교 지하에 12층이 있다고?!
 
-**[전자책 펼치기](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/)**  ·  초등 수학 5학년  ·  웹 개정판 4.0
+**[전자책 펼치기](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/)**  ·  초등 수학 5학년  ·  웹 개정판 5.0
 
 축제 전날, 우리 반 부스 열두 개가 사라졌어요. 사물함 속 엘리베이터에서 만난 말하는 양말 한 짝은 무슨 비밀을 숨기고 있을까요? 도윤, 서아, 준호, 하린과 함께 지하로 내려가 보세요.
 
 [![표지와 분수, 대칭 단원 미리보기](./preview.png)](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/)
+
+## 5.0에서 달라진 점
+
+- **먼저 생각해 봐** · 단원마다 한 번씩 풀이를 가려 둡니다. [72쪽 피자 다리](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/#p=72)와 [154쪽 이슬벽](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/#p=154)에서 답을 예상하고 **풀이 펼치기**를 눌러 보세요. 한 컷 보기에서는 다음 컷을 직접 넘깁니다.
+- **그림과 수학** · [225쪽](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/#p=225)의 접시, 수업 도표, 조작 도구가 같은 자료를 씁니다. 본문 보조 컷 46개를 장면별로 교체했습니다.
+- **함께 풀기** · 136개 차시에 각 문제에 맞는 질문, 두 단계의 힌트, 오개념 확인 문장을 넣었습니다. [마름모](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/#class=M5-16-12&step=1)와 [나흘간 걸은 거리](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/#class=M5-26-04&step=0)를 확인해 보세요. 수업에서 화면을 돌리면 판서는 처음 짚은 낱말, 분수, 그림을 따라갑니다. 학생 QR 버튼은 Enter와 스페이스바로 열 수 있습니다.
+- **수집함** · 풀던 미션의 숫자, 방법, 힌트와 조작 상태를 단계마다 저장합니다. 관련 본문에서 미션으로 돌아와 닫으면 처음 읽던 위치로 복귀합니다. 답은 소수점을 포함해 14자까지입니다. 길이가 넘으면 줄이기 전까지 채점하지 않습니다. 방법을 고르는 연습만으로는 오답이 늘지 않습니다. 개념 연습장에서는 추가 문제의 마지막 결과와 복습할 항목을 확인할 수 있습니다.
+- **마지막 방송** · 미션 36개를 모두 풀면 수집함에서 단원별 기록과 특별 엔딩이 열립니다. 읽은 쪽과 별 기록은 별도로 표시됩니다. 수학 탐험가 완주 인증서는 PNG로 저장할 수 있으며 별명은 입력하지 않아도 됩니다. 별명은 브라우저 학습 기록에 저장하거나 서버로 전송하지 않습니다.
 
 ## 원하는 단원부터 읽기
 
@@ -33,8 +41,8 @@
 - 수업을 누르면 읽던 장면에서 시작합니다. 추천 문제와 136차시의 문제, 힌트, 풀이를 열고 펜, 형광펜, 1분 타이머를 쓸 수 있습니다. 판서는 문제, 힌트, 정답 단계별로 따로 보관합니다. 다른 장면으로 이동하면 판서는 지워지며 수업 종료 시 원래 읽던 위치로 돌아옵니다.
 - [본문 84~86쪽](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/#p=84)에서 물약병이 왜 잠겼는지 예상한 다음, 공통 눈금을 만들어 답을 확인해 보세요.
 - 미션에서 **본문**을 누르면 단계별 관련 장면으로 갑니다. 같은 탭에서 **풀던 미션으로**를 누르면 숫자와 선택한 방법, 힌트, 조작 상태를 불러옵니다. 소수는 끝의 0을 빼도 같은 값이면 정답입니다.
-- 수집함 또는 미션에서 **개념 더 풀기** 25문항을 확인하세요. [B12](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/#p=231)의 **가능성 실험실**에서는 연속 두 번 파랑이 나올지 예상한 뒤 돌림판과 공 뽑기를 실험합니다. 실험실을 닫을 때까지 두 실험의 기록이 각각 남습니다.
-- 책갈피와 읽은 곳, 미션 진행 상황은 이 기기의 브라우저에 저장합니다. 3.0의 기록을 이어 쓰고 같은 브라우저의 다른 탭과 성취 기록을 공유합니다. 듣기에는 한국어 음성을 지원하는 기기가 필요합니다.
+- 수집함 또는 미션에서 **개념 더 풀기** 25문항을 확인하세요. [B12](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/#p=231)의 **가능성 실험실**에서는 연속 두 번 파랑이 나올지 예상한 뒤 돌림판과 공 뽑기를 실험합니다. 두 실험의 기록과 예상을 각각 저장하며 **이 실험만 처음부터**를 누르면 해당 기록이 지워집니다.
+- 책갈피와 읽은 곳, 미션 진행 상황은 이 기기의 브라우저에 저장합니다. 3.0과 4.0의 기존 성취 기록을 이어 쓰고 같은 브라우저의 다른 탭과 성취 기록을 공유합니다. 듣기에는 한국어 음성을 지원하는 기기가 필요합니다.
 
 ## 앱 설치와 QR
 
@@ -50,6 +58,6 @@
 python -m http.server 8080 --bind 127.0.0.1
 ~~~
 
-GitHub Pages가 main 브랜치의 루트 폴더를 게시합니다. 원고와 차시는 [book.js](js/book.js), 미션은 [missions.js](js/missions.js), 컷 위치는 [illustrations.js](js/illustrations.js)에서 수정합니다. 세로 읽기는 [reading.js](js/reading.js), 수업 도구는 [classroom.js](js/classroom.js), 문항별 조작 도구는 [activities.js](js/activities.js)에서 관리합니다. 단계별 본문 연결과 보상 장면은 [practice-links.js](js/practice-links.js), 개념 문항과 가능성 실험실은 [further.js](js/further.js), 브라우저 기록은 [progress.js](js/progress.js)에서 관리합니다. 웹에 올린 그림은 media 폴더의 WebP 파일입니다. QR은 브라우저에서 [qrcode-generator](js/qrcode-LICENSE.txt)로 생성합니다.
+GitHub Pages가 main 브랜치의 루트 폴더를 게시합니다. 원고와 차시는 [book.js](js/book.js), 미션은 [missions.js](js/missions.js), 컷 위치는 [illustrations.js](js/illustrations.js)에서 수정합니다. 세로 읽기는 [reading.js](js/reading.js), 수업 도구는 [classroom.js](js/classroom.js), 문항별 조작 도구는 [activities.js](js/activities.js)에서 관리합니다. 단계별 본문 연결과 보상 장면은 [practice-links.js](js/practice-links.js), 개념 문항과 가능성 실험실은 [further.js](js/further.js), 브라우저 기록은 [progress.js](js/progress.js)에서 관리합니다. 완주와 인증서, 연습 기록은 [journey.js](js/journey.js)에 있습니다. 웹에 올린 그림은 media 폴더의 WebP 파일입니다. QR은 브라우저에서 [qrcode-generator](js/qrcode-LICENSE.txt)로 생성합니다.
 
 삽화는 생성형 AI를 활용해 제작했습니다. 수량과 도형은 본문의 수학 단서를 기준으로 읽어 주세요. 사용 글꼴과 이용 조건은 [주아체](font/Jua-OFL.txt)와 [Black Han Sans](font/BlackHanSans-OFL.txt)에서 확인할 수 있습니다.

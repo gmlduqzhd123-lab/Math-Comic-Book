@@ -257,25 +257,34 @@ function openReview(c, origin) {
   );
   $('reviewSel').onchange = (e) => openReview(+e.target.value, origin);
   listen('reviewBack', () => (origin ? openQuest(origin.c, origin.l, origin) : bag()));
+  const renderChoice = (el, scroll) => {
+    const i = Number(el.dataset.card),
+      j = Number(el.dataset.opt),
+      card = cards[i];
+    const row = el.closest('section'),
+      right = j === card[4],
+      answer = row.querySelector('p');
+    for (const b of row.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === el));
+    answer.className = 'response ' + (right ? '' : 'oops');
+    answer.innerHTML = (right ? '맞았어! ' : '다시 생각해 봐. ') + richText(card[5]);
+    if (scroll) answer.scrollIntoView({ block: 'nearest' });
+  };
   $('concepts').onclick = (e) => {
     const el = e.target.closest('[data-card]');
     if (!el) return;
-    const i = +el.dataset.card,
-      j = +el.dataset.opt,
-      card = cards[i],
-      right = j === card[4],
-      row = el.closest('section');
-    row.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === el));
-    const answer = row.querySelector('p');
-    answer.className = 'response ' + (right ? '' : 'oops');
-    answer.innerHTML = (right ? '맞았어! ' : '다시 생각해 봐. ') + richText(card[5]);
-    answer.scrollIntoView({ block: 'nearest' });
+    setStudy('concept/' + c + '-' + el.dataset.card, Number(el.dataset.opt));
+    renderChoice(el, true);
   };
+  cards.forEach((card, i) => {
+    const j = getStudy('concept/' + c + '-' + i);
+    if (Number.isInteger(j) && card[3][j])
+      renderChoice($('concepts').querySelector('[data-card="' + i + '"][data-opt="' + j + '"]'), false);
+  });
   if (c === 12) chanceLab();
 }
 function chanceLab() {
   const box = $('chance');
-  let kind = 'spin',
+  let kind = getStudy('chance/active') === 'balls' ? 'balls' : 'spin',
     choice = '',
     log = [],
     rotation = 0;
@@ -300,32 +309,44 @@ function chanceLab() {
       '<div class="flex"><button id="guessY">가능해</button><button id="guessN">불가능해</button></div>' +
       '<div id="chanceRun" hidden><div class="flex"><button class="action" id="trialOne">' +
       (spinner ? '한 번 돌리기' : '하나 뽑기') +
-      '</button><button id="trialTen">10번 실험</button></div><div id="trialLog" role="status"></div></div><button id="trialClear">처음부터</button>';
+      '</button><button id="trialTen">10번 실험</button></div><div id="trialLog" role="status"></div></div><button id="trialClear">이 실험만 처음부터</button><p class="smallNote">돌림판과 공 뽑기 기록은 각각 이 브라우저에 남아요.</p>';
     listen('wheelTab', () => switchTool('spin'));
     listen('bagTab', () => switchTool('balls'));
-    listen('trialClear', () => reset(kind));
+    listen('trialClear', () => {
+      setStudy('chance/' + kind, null);
+      reset(kind);
+    });
     for (const id of ['guessY', 'guessN'])
       listen(id, () => {
         if (log.length) return;
         choice = id;
+        persist();
         for (const k of ['guessY', 'guessN']) $(k).setAttribute('aria-pressed', id === k);
         $('chanceRun').hidden = false;
         $('trialLog').textContent = '예상과 실제 결과를 비교해 보자.';
-        $('chanceRun').scrollIntoView({ block: 'nearest' });
+        if (!restoring) $('chanceRun').scrollIntoView({ block: 'nearest' });
       });
     listen('trialOne', () => trial(1));
     listen('trialTen', () => trial(10));
   }
-  const history = {};
+  let restoring = false;
+  function persist() {
+    if (!restoring) setStudy('chance/' + kind, { choice, log });
+  }
+  function restore() {
+    const saved = getStudy('chance/' + kind);
+    if (!saved || !['guessY', 'guessN'].includes(saved.choice) || !Array.isArray(saved.log)) return;
+    restoring = true;
+    $(saved.choice).click();
+    log = saved.log.filter((x) => typeof x === 'boolean');
+    if (log.length) trial(0);
+    restoring = false;
+  }
   function switchTool(next) {
     if (kind === next) return;
-    history[kind] = { log, choice };
+    setStudy('chance/active', next);
     reset(next);
-    const previous = history[kind];
-    if (!previous?.choice) return;
-    $(previous.choice).click();
-    log = previous.log;
-    if (log.length) trial(0);
+    restore();
   }
   function reset(next) {
     kind = next;
@@ -337,6 +358,7 @@ function chanceLab() {
   function trial(n) {
     if (!choice) return;
     for (let j = 0; j < n; j++) log.push(Math.random() < 0.5);
+    persist();
     const blue = log.filter(Boolean).length,
       last = log.at(-1),
       pair = log.some((v, j) => v && log[j - 1]);
@@ -378,7 +400,8 @@ function chanceLab() {
           '매번 반반이어도 두 색이 꼭 번갈아 나오지는 않아.'
         : '') +
       '</p>';
-    $('chanceRun').scrollIntoView({ block: 'nearest' });
+    if (!restoring) $('chanceRun').scrollIntoView({ block: 'nearest' });
   }
   draw();
+  restore();
 }

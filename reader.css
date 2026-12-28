@@ -2076,3 +2076,253 @@ body.studentPage {
     max-width: min(335px, calc(100dvh - 200px));
   }
 }
+
+/* 5.0 수업과 개인별 탐험 기록 */
+.phase .coach {
+  border-top: 2px dotted #33244a55;
+  margin-top: 0.38em;
+  padding-top: 0.4em;
+  line-height: 1.38;
+  font-size: 0.85em;
+}
+.phase .coach strong {
+  display: inline-block;
+  color: #4a236d;
+  margin-right: 0.22em;
+}
+.phase2 .coach strong {
+  color: #005356;
+}
+#lab #answerLimit,
+.smallNote {
+  display: block;
+  color: #655a78;
+  font-size: 15px;
+  line-height: 1.4;
+  margin: 5px 0 9px;
+}
+#lab #answerLimit.warn {
+  color: #982638;
+  background: #ffe4d7;
+  padding: 10px;
+  border-radius: 9px;
+}
+#lab input[aria-invalid='true'] {
+  outline: 2px solid #b02c49;
+}
+#lab .studyList {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+#lab .savedMissions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(129px, 1fr));
+  gap: 7px;
+}
+#lab .savedMissions button,
+#lab .studyList [data-retry-card] {
+  background: #f0ecff;
+  color: #432475;
+}
+#lab .finishHero {
+  background: radial-gradient(ellipse at top right, #633292, transparent 78%), #291a54;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 21px 18px;
+  border-radius: 19px;
+  color: white;
+  border: 2px solid #e1b455;
+}
+#lab .finishHero div:first-child {
+  flex: 0 0 30%;
+}
+#lab .finishHero svg {
+  width: 100%;
+  border-radius: 100%;
+  border: 3px solid #ffdb63;
+  transform: rotate(-6deg);
+  background: #423074;
+}
+#lab .finishHero small {
+  color: #ffe587;
+  font-size: 16px;
+}
+#lab .finishHero h3 {
+  font-size: clamp(22px, 4.8vw, 26px);
+  line-height: 1.23;
+  margin: 7px 0;
+  color: white;
+}
+#lab .finishHero p {
+  font-size: 17px;
+  line-height: 1.38;
+  margin: 0;
+  color: #f4ecff;
+}
+#lab .scoreRibbon {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  text-align: center;
+  margin: 13px 0;
+  font-size: 16px;
+  color: #584474;
+}
+#lab .scoreRibbon div {
+  border-radius: 11px;
+  background: #eee8ff;
+  padding: 9px 0 7px;
+}
+#lab .scoreRibbon strong {
+  color: #301858;
+  display: block;
+  font-size: 23px;
+  margin-top: 3px;
+}
+#lab .scoreRibbon small {
+  font-size: 14px;
+  font-weight: normal;
+}
+#lab .fullRow {
+  width: 100%;
+  margin: 6px 0;
+}
+#lab #getDiploma {
+  background: #ffda5e;
+  color: #321754;
+  border: 2px solid #d1a22d;
+  font-size: 21px;
+  min-height: 55px;
+}
+#lab .unitResult {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  border-top: 1px solid #dbcde9;
+  padding: 10px 4px;
+  font-size: 17px;
+}
+#lab .unitResult b {
+  color: #5027a3;
+  flex: 0 0 32px;
+}
+#lab .unitResult small {
+  margin-left: auto;
+  white-space: nowrap;
+  color: #54476c;
+  font-size: 14px;
+}
+#lab .certInput {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+}
+#lab #nick {
+  flex: 1;
+  min-width: 0;
+}
+#lab #diploma {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 16px 0;
+  box-shadow: 0 5px 18px #21144822;
+}
+@media (max-width: 470px) {
+  #lab .finishHero {
+    padding: 13px 12px;
+    gap: 12px;
+  }
+  #lab .finishHero p,
+  #lab .unitResult {
+    font-size: 15px;
+  }
+  #lab .unitResult small {
+    font-size: 13px;
+  }
+  #lab .scoreRibbon {
+    font-size: 14px;
+  }
+  #lab .scoreRibbon strong {
+    font-size: 20px;
+  }
+  #lab .scoreRibbon small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 350px) {
+  #lab .finishHero {
+    flex-direction: column;
+    text-align: center;
+  }
+  #lab .finishHero div:first-child {
+    width: 83px;
+  }
+  #lab .unitResult {
+    display: grid;
+    grid-template-columns: 35px 1fr;
+    gap: 2px;
+  }
+  #lab .unitResult small {
+    grid-column: 2;
+    margin-left: 0;
+  }
+}
+
+#book svg[data-thinking] [data-kind='clue'],
+#book svg[data-thinking] [data-kind='b'] {
+  visibility: hidden;
+}
+#book [data-think] {
+  cursor: pointer;
+}
+#book [data-think]:focus-visible {
+  outline: 4px solid #fbae22;
+  outline-offset: 2px;
+}
+#book .stripPage[data-thinking] .kind-clue,
+#book .stripPage[data-thinking] .kind-b {
+  display: none;
+}
+#book .stripPage button[data-think] {
+  width: 100%;
+  font: inherit;
+  white-space: normal;
+  height: auto;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  background: #fff3ce;
+  color: #29194a;
+  padding: 21px 14px;
+  border: 3px solid #edbc58;
+  border-radius: 17px;
+  margin: 10px 0 18px;
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
+}
+#book [data-think] small {
+  color: #81502a;
+  font-size: 0.83em;
+}
+#book [data-think] b {
+  padding: 0.5em 1.2em;
+  background: #35235d;
+  color: #fff1bb;
+  border-radius: 28px;
+  font-weight: normal;
+}
+.scriptBreak summary {
+  padding: 16px 12px;
+  background: #ffe7a3;
+  border-radius: 12px;
+  cursor: pointer;
+  color: #35235d;
+}
+#lab .finishHero h3 {
+  word-break: keep-all;
+}

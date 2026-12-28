@@ -139,7 +139,15 @@ function river() {
                   ? wideScene(r, 800, 400)
                   : heroArt(r, 0, 0, 800, 400)) +
                 star(r, 0, 0, 800, 400) +
-                sfx(r.fx, r.p % 2 ? 128 : 665, splash ? 569 : 322, 62, 202, YEL, -9),
+                sfx(
+                  r.fx,
+                  countScenes[r.n] ? 117 : r.p % 2 ? 128 : 665,
+                  splash ? 569 : 337,
+                  countScenes[r.n] ? 43 : 62,
+                  202,
+                  YEL,
+                  -9,
+                ),
               0,
               0,
               800,
@@ -271,4 +279,75 @@ function advanceHint() {
       image.src = src;
     }
   }, 600);
+}
+
+// 한 층에 한 번은 학생이 직접 다음 단서를 펼친다. 본문과 확대 컷은 같은 순서로 읽는다.
+const seenSolutions = new Set();
+function pauseForThought() {
+  const root = $('book');
+  if (teacher || questionMode) return;
+  const flow = root.classList.contains('river');
+  Array.from(root.children).forEach((sheet, index) => {
+    const id = flow ? Number(sheet.dataset.sheet) : ids[index],
+      r = pages[id - 4];
+    if (!r?.pause || seenSolutions.has(r.n)) return;
+    const clue = sheet.querySelector(flow ? '.kind-clue' : '[data-kind=clue]');
+    const answer = sheet.querySelector(flow ? '.kind-b' : '[data-kind=b]');
+    if (!clue || !answer) return;
+    const n = r.n;
+    sheet.setAttribute('data-thinking', n);
+    for (const el of [clue, answer]) el.setAttribute('aria-hidden', 'true');
+    if (flow) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.think = n;
+      button.innerHTML =
+        '<small>먼저 생각해 봐</small><span>' + esc(r.pause) + '</span><b>풀이 펼치기　＋</b>';
+      clue.before(button);
+    } else {
+      const [x, y, w, h] = clue.dataset.box.split(' ').map(Number);
+      const [u, v, bw, bh] = answer.dataset.box.split(' ').map(Number);
+      // 대답과 풀이를 한꺼번에 가려서 다음 대사에서도 답이 보이지 않게 한다.
+      let face =
+        rect(u + 3, v + 3, bw - 6, bh - 6, '#31225b', 9, INK, 5) +
+        clip(
+          rect(u + 7, v + 7, bw - 14, bh - 14),
+          actorArt(r, 'b', u + 6, v + 6, Math.min(bw * 0.37, bh), bh - 12),
+        ) +
+        tx('내 생각은…', u + bw * 0.66, v + bh / 2, 40, '#ffde78', bw * 0.51);
+      face +=
+        rect(x + 3, y + 3, w - 6, h - 6, '#fff1c6', 10, INK, 5) +
+        block(r.pause, x + w / 2, y + h * 0.31, w - 54, h * 0.42, 36, INK) +
+        rect(x + w / 2 - 165, y + h * 0.56, 330, h * 0.33, '#3c236b', 30) +
+        tx('풀이 펼치기　＋', x + w / 2, y + h * 0.725, 35, '#ffedaa', 287);
+      sheet.insertAdjacentHTML(
+        'beforeend',
+        '<g tabindex="0" role="button" data-think="' +
+          n +
+          '" aria-label="' +
+          esc(r.pause) +
+          ' 풀이 펼치기">' +
+          face +
+          '</g>',
+      );
+    }
+  });
+}
+function revealSolution(n) {
+  seenSolutions.add(n);
+  const sheet = $('book').querySelector('[data-thinking="' + n + '"]');
+  if (!sheet) return;
+  const button = sheet.querySelector('[data-think]');
+  const focus = document.activeElement === button;
+  button.remove();
+  sheet.removeAttribute('data-thinking');
+  for (const el of sheet.querySelectorAll('.kind-clue,.kind-b,[data-kind=clue],[data-kind=b]'))
+    el.removeAttribute('aria-hidden');
+  if (focus) {
+    const clue = sheet.querySelector('.kind-clue,[data-kind=clue]');
+    clue.setAttribute('tabindex', '-1');
+    clue.focus({ preventScroll: true });
+  }
+  if (mode2 === 'scroll') lastAnchor = capturePlace();
+  $('sr').textContent = n + '쪽 풀이를 펼쳤어요.';
 }

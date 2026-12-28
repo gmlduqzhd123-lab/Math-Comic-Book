@@ -83,7 +83,175 @@ function pageWord(r, k) {
 function pane(box, kind, markup) {
   return '<g data-box="' + box.join(' ') + '" data-kind="' + kind + '">' + markup + '</g>';
 }
+// 그림에서 직접 세는 장면은 원고의 수치를 사용한다. 왼쪽은 인물, 오른쪽은 관찰할 자료다.
+const countScenes = {
+  29: '빨간 구슬',
+  30: '파란 구슬',
+  32: '수레 행렬',
+  50: '예비 안경',
+  67: '왕의 방패',
+  68: '여섯 개씩 네 줄',
+  85: '한 컵의 눈금',
+  106: '가로와 세로',
+  146: '씨앗 모으기',
+  149: '잎 전체',
+  150: '겹친 부분',
+  188: '한 칸의 넓이',
+  213: '접기 전',
+  222: '전지 네 개',
+  223: '고르게 나누면',
+  225: '접시마다 별이 몇 개?',
+  228: '두 주머니의 구슬',
+};
+function countScene(r, x, y, w, h) {
+  const n = r.n,
+    face = Math.round(w * 0.31);
+  const artFace =
+    n === 225 ? pic('Detail3', 15, x, y, face, h, false, false, 0.32) : actorArt(r, 'a', x, y, face, h);
+  const area = w - face;
+  let background = rect(x + face, y, area, h, '#28194a');
+  for (let i = 0; i < 13; i++)
+    background += circle(x + face + (area * i) / 13, y + h * (i % 2 ? 0.9 : 0.09), 3, '#ffe39a');
+  const title = tx(
+    countScenes[n],
+    x + face + area / 2,
+    y + h * 0.145,
+    Math.min(h * 0.115, 43),
+    '#ffdd68',
+    area * 0.82,
+  );
+  let inset = rect(4, 4, 528, 208, '#fff8e4', 25, '#efb64f', 7);
+  if (n === 225) {
+    const slots = [
+      [-22, -46],
+      [22, -46],
+      [0, 0],
+      [-22, 46],
+      [22, 46],
+    ];
+    const positions = [[], [2], [0, 4], [0, 2, 4], [0, 1, 3, 4], [0, 1, 2, 3, 4]];
+    const shape = 'M0 -22 L7 -8 L22 -6 L11 5 L14 21 L0 14 L-14 21 L-11 5 L-22 -6 L-7 -8Z';
+    plateCounts().forEach((qty, i) => {
+      const cx = 73 + i * 130;
+      let plate =
+        rect(cx - 58, 17, 116, 180, '#773c23', 26, INK, 4) +
+        rect(cx - 52, 20, 104, 164, '#fff5c6', 20, '#d27e43', 5);
+      for (const j of positions[qty]) {
+        const [dx, dy] = slots[j];
+        plate +=
+          '<g data-token="star">' +
+          g(
+            'translate(' + (cx + dx) + ' ' + (102 + dy) + ')',
+            path(shape, '#ffcb25', '#823c20', 3) + path('M-14 -4L-4 -6L0 -14L2 -8L-5 -3Z', 'white'),
+          ) +
+          '</g>';
+      }
+      inset +=
+        '<g data-plate="' +
+        i +
+        '" role="img" aria-label="' +
+        (i + 1) +
+        '번 접시, 별 ' +
+        qty +
+        '개">' +
+        plate +
+        '</g>';
+    });
+  } else if (n === 228) {
+    for (let i = 0; i < 2; i++) {
+      const cx = 141 + 254 * i;
+      inset +=
+        rect(cx - 116, 17, 232, 182, i ? '#53369d' : '#214676', 25, INK, 4) +
+        tx(i ? '나' : '가', cx, 43, 30, 'white');
+      for (let j = 0; j < 4; j++) {
+        const px = cx + (j % 2 ? 40 : -40),
+          py = j < 2 ? 94 : 157;
+        inset +=
+          circle(px, py, 27, i && j >= 2 ? '#528bff' : '#ffcc2f', INK, 4) +
+          circle(px - 9, py - 10, 8, '#fff9');
+      }
+    }
+  } else if (n === 32) {
+    for (let t = 0; t < 6; t++) {
+      const dx = 23 + t * 82;
+      inset += rect(dx, 55, 76, 86, '#a373ed', 11, INK, 4);
+      for (let j = 0; j < 5; j++)
+        inset += circle(
+          dx + (j < 2 ? 23 + j * 29 : 14 + (j - 2) * 24),
+          j < 2 ? 81 : 110,
+          10,
+          j < 2 ? '#ff616c' : '#5ac2ff',
+          INK,
+          3,
+        );
+      for (let j = 0; j < 2; j++) inset += circle(dx + 17 + j * 42, 149, 12, INK);
+    }
+  } else if (n === 50) {
+    for (let t = 0; t < 2; t++) {
+      const cx = 266,
+        cy = 58 + t * 99;
+      inset += line(cx - 100, cy, cx + 100, cy, INK, 9);
+      for (const dx of [-58, 58])
+        inset +=
+          circle(cx + dx, cy, 43, '#c4f7ff', INK, 8) +
+          line(cx + dx - 14, cy, cx + dx - 1, cy - 17, 'white', 9);
+    }
+  } else if (n === 67 || n === 68 || n === 146) {
+    const [total, columns, filled] = r.n === 68 ? [24, 6, 18] : r.top.split(':')[1].split(',').map(Number);
+    const seed = n === 146;
+    for (let j = 0; j < total; j++) {
+      const col = j % columns,
+        row = Math.floor(j / columns),
+        dx = 268 + (col - (columns - 1) / 2) * 64,
+        dy = 36 + row * 48;
+      if (seed)
+        inset +=
+          circle(dx, dy, 20, col < 3 ? '#ffcf3a' : '#f0e9de', INK, 3) + circle(dx - 5, dy - 6, 5, 'white');
+      else
+        inset +=
+          rect(dx - 26, dy - 21, 52, 42, j < filled ? '#ffc631' : '#fff', 8, '#864326', 3) +
+          line(dx - 14, dy - 10, dx + 3, dy - 10, '#fffa', 5);
+    }
+  } else if (n === 85) {
+    const parts = r.top
+      .split(':')[1]
+      .split(';')
+      .map((v) => v.split(',').map(Number));
+    parts.forEach(([qty, count], i) => {
+      const width = 480 / count;
+      for (let j = 0; j < count; j++)
+        inset += rect(
+          28 + j * width,
+          43 + 72 * i,
+          width,
+          54,
+          j < qty ? (i ? '#ff87ad' : '#5eb8f8') : '#fff',
+          0,
+          INK,
+          3,
+        );
+    });
+  } else inset += diagram(r.top, 268, 108, 468, 182);
+  const k = Math.min((area * 0.94) / 536, (h * 0.7) / 216);
+  return (
+    artFace +
+    background +
+    title +
+    g(
+      'translate(' +
+        (x + face + (area - 536 * k) / 2) +
+        ' ' +
+        (y + h * 0.59 - 108 * k) +
+        ') scale(' +
+        k +
+        ')',
+      inset,
+    )
+  );
+}
+
 function heroArt(r, x, y, w, h, alt = false) {
+  if (!alt && countScenes[r.n]) return countScene(r, x, y, w, h);
   if (!alt && r.actionArt) return pic(r.actionArt[0], r.actionArt[1], x, y, w, h);
   if (!alt && r.custom && /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(r.custom))
     return (
@@ -107,9 +275,15 @@ function star(r, x, y, w, h) {
   if (r.p !== [5, 9, 13, 7, 5, 13, 7, 5, 13, 5, 9, 7][r.ch - 1]) return '';
   let ax = x + w * [0.18, 0.84, 0.77, 0.12, 0.83, 0.26][r.ch % 6],
     ay = y + h * [0.41, 0.29, 0.47, 0.63][r.ch % 4];
+  if (countScenes[r.n]) {
+    ax = x + w * 0.16;
+    ay = y + h * 0.28;
+  }
   return (
     '<g data-star="' +
     r.ch +
+    '" opacity="' +
+    (found.has(r.ch) ? '.4' : '1') +
     '" tabindex="0" role="button" aria-label="숨은 별 조각">' +
     circle(ax, ay, 42, '#ffffff01') +
     g(
@@ -179,7 +353,14 @@ function mainPic(r, x, y, w, h, pano, tilt = 0) {
   return pane(
     [x - 3, y - 3, w + 6, h + 6],
     pano ? 'wide' : 'scene',
-    clip(mask, img + star(r, x, y + H, w, h - H) + fx) + shape2(x, y, w, h, tilt) + cap,
+    clip(
+      mask,
+      img +
+        star(r, x, y + H, w, h - H) +
+        (countScenes[r.n] ? sfx(r.fx, x + w * 0.15, y + h - 41, 42, w * 0.26, YEL, -8) : fx),
+    ) +
+      shape2(x, y, w, h, tilt) +
+      cap,
   );
 }
 function actorArt(r, key, x, y, w, h) {
@@ -316,13 +497,7 @@ function clue2(r, x, y, w, h) {
   return pane([x - 3, y - 3, w + 6, h + 6], 'clue', s);
 }
 function inset(r, x, y, w, h, variation = 0) {
-  let m = r.p > 10 ? r.p - 11 : r.p - 1;
-  let t =
-    variation === 2
-      ? clip(rect(x, y, w, h), heroArt(r, x - w * 0.45, y - h * 0.1, w * 1.55, h * 1.55))
-      : variation === 1 && art['W' + r.ch] && r.ch !== 12
-        ? pic('W' + r.ch, -1, x, y, w, h)
-        : heroArt(r, x, y, w, h, true);
+  const t = variation === 1 && r.detailArt ? pic(...r.detailArt, x, y, w, h) : heroArt(r, x, y, w, h, true);
   return pane([x - 3, y - 3, w + 6, h + 6], 'detail', t + rect(x, y, w, h, 'none', 0, INK, 6));
 }
 function comic(r) {
@@ -393,20 +568,9 @@ function comic(r) {
     mode = 0;
   if ([213, 225].includes(r.n)) mode = 1;
   if (r.actionArt) mode = 0;
-  let H =
-    mode === 0
-      ? 436
-      : mode === 1
-        ? 413
-        : mode === 2
-          ? 421
-          : mode === 3
-            ? 428
-            : mode === 4
-              ? 403
-              : mode === 5
-                ? 392
-                : 423;
+  // 가로 두 대사를 읽기 전에 풀이가 드러나던 22쪽도 질문을 먼저 둔다.
+  if (mode === 3 || (r.pause && mode === 0 && !pano && !r.actionArt)) mode = 1;
+  let H = mode === 0 ? 436 : mode === 1 ? 413 : mode === 2 ? 421 : mode === 4 ? 403 : mode === 5 ? 392 : 423;
   if (pano) H = 608;
   if ([84, 177, 213, 225].includes(r.n)) H = 409;
   if (r.actionArt) H = 520;
@@ -458,12 +622,9 @@ function comic(r) {
     return s;
   }
   s += mainPic(r, x, y, w, H, pano, 0);
-  if (mode === 3) {
-    s += clue2(r, x, y + H + 16, w, hh);
-    y += H + hh + 32;
-  } else y += H + 16;
+  y += H + 16;
   s += say2(r, 'a', x, y, u, V, false, 0, !pano) + say2(r, 'b', x + u + 16, y, w - u - 16, V, true, 0, !pano);
-  if (mode !== 3) s += clue2(r, x, bot - hh, w, hh);
+  s += clue2(r, x, bot - hh, w, hh);
   return s;
 }
 function splash(r) {
@@ -525,7 +686,7 @@ function cover(label = '초등 수학 5  ·  1학기 + 2학기') {
     sfx('우리 학교 지하에', 444, 137, 86, 760, 'white', -3) +
     sfx('12층이 있다고?!', 444, 246, 115, 810, YEL, -3) +
     rect(177, 1179, 534, 54, INK, 28) +
-    tx('개정판 4.0   ·   사라진 축제와 양말의 비밀', 444, 1205, 30, 'white', 480)
+    tx('개정판 5.0   ·   사라진 축제와 양말의 비밀', 444, 1205, 30, 'white', 480)
   );
 }
 function intro(kind) {
@@ -638,7 +799,7 @@ function endPage(z) {
             tx(k, 105, 715 + i * 164, 37, YEL, 94) + block(v, 500, 715 + i * 164, 607, 137, 32, 'white'),
         )
         .join('') +
-      tx('2022 개정 수학과 교육과정 연계  ·  창작 학습 만화  ·  개정 4.0', 444, 1194, 25, 'white')
+      tx('2022 개정 수학과 교육과정 연계  ·  창작 학습 만화  ·  개정 5.0', 444, 1194, 25, 'white')
     );
   let start = (z - 244) * 6;
   s += tx(z - 243 + '학기  ·  돌아보기', 48, 97, 58, YEL, 788, 'Black', 'start');
@@ -701,4 +862,27 @@ function label(i) {
 async function ready() {
   await Promise.allSettled([document.fonts.load('34px Jua'), document.fonts.load('34px Black')]);
   await document.fonts.ready;
+}
+
+// 표지형 첫 장과 두 대사를 합친 마지막 장에서도 같은 순서를 쓴다.
+function storyLines(r) {
+  const lines = {
+    scene: ['N', r.cap],
+    a: [r.a[0], r.a.slice(2)],
+    b: [r.b[0], r.b.slice(2)],
+    clue: ['N', (r.top.startsWith('@') ? r.desc : r.top) + '　' + r.bottom],
+  };
+  const order = cutNodes(r.n + 3)
+    .map((el) => el.dataset.kind)
+    .flatMap((kind) =>
+      kind === 'pair'
+        ? ['a', 'b']
+        : kind === 'wide'
+          ? ['scene']
+          : kind === 'scene' && r.p === 1
+            ? ['scene', 'a', 'b']
+            : [kind],
+    )
+    .filter((kind) => Object.hasOwn(lines, kind));
+  return order.map((kind) => ({ kind, voice: lines[kind][0], text: lines[kind][1] }));
 }

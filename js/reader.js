@@ -214,6 +214,13 @@ listen('teach', toggleClass);
 listen('reveal', toggle);
 listen('book', (e) => {
   if (teacher) return;
+  const fold = e.target.closest('[data-think]');
+  if (fold) {
+    const i = Number(fold.dataset.think) + 3;
+    if (i !== pos) selectPage(i);
+    revealSolution(i - 3);
+    return;
+  }
   if (e.target.closest('#nextStory')) return jump(4 + chapter() * 20, false);
   if (e.target.closest('#endQuest')) return openQuest(chapter(), 1);
   if (e.target.closest('[data-go]')) return jump(+e.target.closest('[data-go]').dataset.go);
@@ -299,17 +306,20 @@ function script(i) {
                 .join('')
             : '<p>목차에서 읽고 싶은 층을 고르세요.</p>')
     );
-  let say = (s) => lineOf(s[0] === 'M' && r.n >= 236 ? '별이' : NAMES[s[0]], s.slice(2));
-  return (
-    '<h3>' +
-    esc(label(i)) +
-    '</h3>' +
-    lineOf('장면 · ' + r.fx, r.cap) +
-    say(r.a) +
-    (teacher && covered
-      ? lineOf('수업 모드', '가려 둔 부분은 먼저 펼친 뒤 읽을 수 있어요.')
-      : lineOf('단서', r.desc + '   /   ' + r.bottom, true) + say(r.b))
-  );
+  const spoken = storyLines(r).map(({ kind, voice, text }) => {
+    if (kind === 'scene') return lineOf('장면 · ' + r.fx, text);
+    return kind === 'clue' ? lineOf('단서', text, true) : lineOf(pageWord(r, voice), text);
+  });
+  if (r.pause) {
+    const stop = storyLines(r).findIndex((c) => c.kind === 'a') + 1;
+    spoken.splice(
+      stop,
+      0,
+      '<details class="scriptBreak"><summary>' + esc(r.pause) + '　풀이 펼치기</summary>',
+    );
+    spoken.push('</details>');
+  }
+  return '<h3>' + esc(label(i)) + '</h3>' + spoken.join('');
 }
 function panel(tab = 0, ch = pages[pos - 4]?.ch || 1) {
   if (teacher) return lessonList();
@@ -405,6 +415,10 @@ listen('contents', () => panel());
 window.addEventListener('keydown', (e) => {
   if (
     questionMode ||
+    e.defaultPrevented ||
+    e.isComposing ||
+    e.target?.closest?.('input,select,textarea,[contenteditable=true]') ||
+    (e.key === ' ' && (e.repeat || e.target?.closest?.('button,a,summary,[role=button]'))) ||
     document.querySelector('.yq-back,.ysi-back') ||
     $('lab').open ||
     $('focus').open ||
@@ -601,6 +615,7 @@ function lessonList() {
             '<button class="row" data-lesson="' +
             l.id +
             '"><span><small>' +
+            (l.project ? '프로젝트 ' : '') +
             l.period +
             '차시  ·  본문 ' +
             l.n +
@@ -698,6 +713,7 @@ function viewCut(i, k) {
   let el = els[cut],
     r = pages[i - 4],
     role = el.dataset.kind;
+  if (r.pause && (role === 'clue' || role === 'b')) revealSolution(r.n);
   $('cutPos').textContent = r.n + '쪽 · ' + (cut + 1) + ' / ' + els.length;
   $('frame').innerHTML = single(el, i, cut, true);
   $('sub').style.fontSize = 'clamp(16px,' + Math.round(18 * typeSize) + 'px,28px)';
@@ -713,6 +729,7 @@ function viewCut(i, k) {
           : els.length === 2
             ? r.cap + '  ' + r.a.slice(2) + '  ' + r.b.slice(2)
             : r.cap;
+  if (r.pause && role === 'a') $('sub').textContent += '  ·  ' + r.pause;
   $('prevCut').disabled = i === 4 && cut === 0;
   $('nextCut').disabled = i === 243 && cut === els.length - 1;
   if (!$('focus').open) $('focus').showModal();
@@ -764,6 +781,7 @@ function extra() {
     b.className = 'river';
     b.innerHTML = river();
   }
+  pauseForThought();
   for (const i of ids) if (bodyPage(i)) storeItem('read', i);
   syncPosition();
 }
@@ -796,19 +814,21 @@ async function talk() {
     stopVoice();
     return tell('기기에 설치된 한국어 음성이 없어요. 대사 창에서 읽어 주세요.');
   }
-  let lines = [
-    ['N', r.cap],
-    [r.a[0], r.a.slice(2)],
-    ['N', (r.top.startsWith('@') ? r.desc : r.top) + ' . ' + r.bottom],
-    [r.b[0], r.b.slice(2)],
-  ];
+  const lines = storyLines(r).flatMap(({ kind, voice, text }) =>
+    kind === 'a' && r.pause
+      ? [
+          [voice, text],
+          ['N', r.pause, true],
+        ]
+      : [[voice, text]],
+  );
   function go() {
     if (id !== voiceRun) return;
     if (!lines.length) {
       stopVoice();
       return;
     }
-    let [k, line] = lines.shift(),
+    let [k, line, think] = lines.shift(),
       u = new SpeechSynthesisUtterance(
         line
           .replace(/(\d+)\/(\d+)/g, '$2분의 $1')
@@ -822,7 +842,14 @@ async function talk() {
     u.voice = voices['NDSJHKM'.indexOf(k) % voices.length];
     u.pitch = { N: 1, D: 1.07, S: 1.18, J: 0.92, H: 1.12, K: 1.35, M: r.n >= 236 ? 1.29 : 0.8 }[k];
     u.rate = k === 'N' ? 0.89 : 0.97;
-    u.onend = go;
+    u.onend = think
+      ? () =>
+          setTimeout(() => {
+            if (id !== voiceRun) return;
+            revealSolution(r.n);
+            go();
+          }, 3000)
+      : go;
     u.onerror = () => {
       if (voiceRun === id) {
         stopVoice();
@@ -834,13 +861,24 @@ async function talk() {
   go();
 }
 function openLab(title, html) {
+  leaveQuest();
   $('labTitle').textContent = title;
   $('labBody').onclick = null;
   $('labBody').innerHTML = html;
   $('labBody').scrollTop = 0;
   if (!$('lab').open) $('lab').showModal();
 }
-listen('quit', () => $('lab').close());
+listen('quit', closeTask);
+$('lab').addEventListener('cancel', (e) => {
+  e.preventDefault();
+  closeTask();
+});
+$('lab').addEventListener('close', () => {
+  if (!$('lab').open) {
+    saveOpenQuest = null;
+    returnToReader = null;
+  }
+});
 function bag() {
   let solved = new Set([...won].map((s) => +s.split('-')[0]));
   openLab(
@@ -872,7 +910,9 @@ function bag() {
             '</small></button>',
         )
         .join('') +
-      '</div><h3>다시 풀 문제</h3><div class="flex">' +
+      '</div>' +
+      studyShelf() +
+      '<h3>다시 풀 문제</h3><div class="flex">' +
       ([...errors]
         .map(
           (k) =>
@@ -885,7 +925,9 @@ function bag() {
             '</button>',
         )
         .join('') || '틀린 문제를 다시 맞히면 이곳에서 사라져요.') +
-      '</div><h3>별 조각 찾기</h3><p>반짝이는 작은 원 속의 별을 찾아 눌러 보세요. 한 층에 하나씩 있어요.</p><div class="turnkey">' +
+      '</div>' +
+      conceptBook() +
+      '<h3>별 조각 찾기</h3><p>반짝이는 작은 원 속의 별을 찾아 눌러 보세요. 한 층에 하나씩 있어요.</p><div class="turnkey">' +
       guides
         .map(
           (g, i) =>
@@ -903,6 +945,7 @@ function bag() {
   $('labBody').onclick = (e) => {
     let t = e.target.closest('button')?.dataset;
     if (!t) return;
+    if (reviewShelf(e.target.closest('button'))) return;
     if (e.target.closest('#extraBag')) return openReview(chapter());
     if (e.target.closest('#chanceBag')) return openReview(12);
     if (t.quest) openQuest(+t.quest);
@@ -913,12 +956,12 @@ function bag() {
     }
     if (t.find) {
       let n = +t.find;
-      $('lab').close();
-      jump((n - 1) * 20 + [5, 9, 13, 7, 5, 13, 7, 5, 13, 5, 9, 7][n - 1] + 3, false);
+      exitToPage((n - 1) * 20 + [5, 9, 13, 7, 5, 13, 7, 5, 13, 5, 9, 7][n - 1] + 3);
     }
   };
 }
 function openQuest(c, l = grade, resume = null) {
+  leaveQuest();
   const target = links4[c - 1][l];
   if (!resume && draft?.c === c && draft.l === l) resume = draft;
   if (draft && resume === draft) {
@@ -926,6 +969,9 @@ function openQuest(c, l = grade, resume = null) {
     if (mode2 === 'scroll') fit2(lastAnchor);
   }
 
+  resume ??= savedWork(c, l);
+  if (resume?.reference && resume.origin) returnToReader = resume.origin;
+  const origin = returnToReader || readingPlace();
   quest = c;
   grade = l;
   let v = guides[c - 1],
@@ -979,19 +1025,30 @@ function openQuest(c, l = grade, resume = null) {
         : choice(v.wrong, false) + choice(v.right, true)) +
       '</div><div id="fork" aria-live="polite"></div>';
   body +=
-    '<form id="guess" class="flex"><input type="text" required maxlength="14" inputmode="decimal" id="value" autocomplete="off" placeholder="숫자만" aria-label="답을 숫자로 입력"><button class="action" type="submit">확인</button></form><div id="result" role="status" tabindex="-1"></div><div class="flex"><button id="guide1">① 그림</button><button id="guide2">② 방법</button><button id="guide3">③ 풀이</button></div><div id="help" aria-live="polite"></div><div class="flex"><button id="tryIt">직접 조작하기</button><button id="storyGo">' +
+    '<form id="guess" class="flex"><input type="text" required aria-describedby="answerLimit" inputmode="decimal" id="value" autocomplete="off" placeholder="숫자만" aria-label="답을 숫자로 입력"><button class="action" type="submit">확인</button></form><small id="answerLimit" aria-live="polite">소수점 포함 14자까지 입력할 수 있어요.</small><div id="result" role="status" tabindex="-1"></div><div class="flex"><button id="guide1">① 그림</button><button id="guide2">② 방법</button><button id="guide3">③ 풀이</button></div><div id="help" aria-live="polite"></div><div class="flex"><button id="tryIt">직접 조작하기</button><button id="storyGo">' +
     (l === 2 && [1, 5, 9].includes(c) ? '비슷한 예 ' : '본문 ') +
     rangeName(target) +
     '</button></div><div id="practice"></div><button class="reviewBtn" id="moreStudy">' +
     (c === 12 ? '가능성 실험실 · 돌림판과 공 뽑기' : '개념 더 풀기 · ' + reviewCards[c - 1][0][0] + ' 외') +
     '　›</button>';
+  if (returnToReader)
+    body +=
+      '<button id="readingReturn" class="reviewBtn">↩ 읽던 ' +
+      (bodyPage(returnToReader.pos) ? returnToReader.pos - 3 + '쪽' : '곳') +
+      '으로</button>';
   openLab(v.title, body);
+  if ($('readingReturn')) listen('readingReturn', closeTask);
   $('questSel').onchange = (e) => openQuest(+e.target.value);
   let method = null,
     pending = false;
   const field = $('value'),
     result = $('result');
+  let completed = false;
+  // 동일 미션의 다른 창이 완성된 뒤 빈 양식이 그 기록을 덮지 않도록 한다.
+  let edited = !!resume;
   const record = (ok) => {
+    completed = ok;
+    if (ok) setStudy('draft/' + k, null);
     if (ok) {
       storeItem('won', k);
       storeItem('errors', k, false);
@@ -1013,7 +1070,9 @@ function openQuest(c, l = grade, resume = null) {
       '</div>' +
       buttons;
     if ($('moreQuest')) {
-      listen('moreQuest', () => openQuest(l === 2 ? (c % 12) + 1 : c, (l + 1) % 3));
+      listen('moreQuest', () =>
+        fullAdventure() || (l === 2 && c === 12) ? journey() : openQuest(l === 2 ? c + 1 : c, (l + 1) % 3),
+      );
       listen('toBag', bag);
     }
     if ($('rechoose'))
@@ -1044,19 +1103,30 @@ function openQuest(c, l = grade, resume = null) {
   function checkAnswer() {
     const raw = field.value.trim(),
       a = Number(raw);
+    if (!validLength()) {
+      pending = false;
+      field.focus();
+      return;
+    }
     if (canonicalDecimal(raw) === null) return feedback('input', '단위를 빼고 숫자만 써 줘.');
     const numeric = sameDecimal(raw, t.ans);
     const needsMethod = l === 1 && method !== true;
     pending = numeric && needsMethod;
     const ok = numeric && !needsMethod,
-      saved = record(ok);
+      saved = pending && method === null ? durable : record(ok);
     if (ok) {
       if ($('fork')) $('fork').replaceChildren();
       feedback(
         'ok',
         '짝이  ·  맞았어! ' + v.prize + ' 획득. ' + t.answer,
         '<div class="flex"><button id="moreQuest">' +
-          (l === 2 ? '다음 층' : '다음 단계') +
+          (fullAdventure()
+            ? '미션 결과 보기'
+            : l === 2 && c === 12
+              ? '남은 미션 보기'
+              : l === 2
+                ? '다음 층'
+                : '다음 단계') +
           '</button><button id="toBag">내 수집함</button></div>',
       );
     } else if (pending) {
@@ -1074,7 +1144,19 @@ function openQuest(c, l = grade, resume = null) {
       );
     if (!saved) result.insertAdjacentHTML('beforeend', '<p>이 창을 닫기 전까지만 기억해요.</p>');
   }
+  function validLength() {
+    const long = field.value.length > 14;
+    const msg = $('answerLimit');
+    msg.classList.toggle('warn', long);
+    msg.textContent = long
+      ? '14자를 넘었어요. 끝까지 확인한 후 줄여 주세요. 아직 채점하지 않았어요.'
+      : '소수점 포함 14자까지 입력할 수 있어요.';
+    field.setAttribute('aria-invalid', long ? 'true' : 'false');
+    return !long;
+  }
   field.oninput = () => {
+    completed = false;
+    validLength();
     pending = false;
     result.replaceChildren();
   };
@@ -1096,7 +1178,7 @@ function openQuest(c, l = grade, resume = null) {
         ? '짝이  ·  좋아! 이제 숫자를 확인하자.'
         : '도윤  ·  ' + esc(v.feedback) + ' 다른 길로 가 볼까?') +
       '</div>';
-    if (!method) record(false);
+    completed = false;
   };
   $('guess').onsubmit = (e) => {
     e.preventDefault();
@@ -1106,9 +1188,11 @@ function openQuest(c, l = grade, resume = null) {
   listen('guide2', () => ($('help').innerHTML = lineOf('방법', t.hint)));
   listen('guide3', () => ($('help').innerHTML = lineOf('풀이', t.answer, true)));
   listen('storyGo', () => {
-    rememberDraft(snapshot());
-    $('lab').close();
-    jump(target[0] + 3, false);
+    const d = { ...snapshot(), reference: true };
+    setStudy('draft/' + k, d);
+    saveOpenQuest = null;
+    rememberDraft(d);
+    exitToPage(target[0] + 3);
   });
   listen('tryIt', () => {
     if ($('practice').innerHTML) {
@@ -1126,6 +1210,9 @@ function openQuest(c, l = grade, resume = null) {
       method,
       pending,
       value: field.value,
+      origin,
+      time: Date.now(),
+      reference: false,
       events: [...events],
       tool: !!$('toolInfo'),
       y: $('labBody').scrollTop,
@@ -1148,7 +1235,8 @@ function openQuest(c, l = grade, resume = null) {
         b.setAttribute('aria-pressed', String((b.dataset.path === 'yes') === method));
       $('fork').textContent = method ? '선택한 방법과 숫자를 확인해 봐.' : '풀이 방법을 다시 골라 봐.';
     }
-    field.value = String(resume.value ?? '').slice(0, 14);
+    field.value = String(resume.value ?? '');
+    validLength();
     pending = !!resume.pending && sameDecimal(field.value, t.ans);
     if ([1, 2, 3].includes(resume.help)) $('guide' + resume.help).click();
     if (resume.tool) {
@@ -1164,12 +1252,27 @@ function openQuest(c, l = grade, resume = null) {
     $('labBody').scrollTop = +resume.y || 0;
   }
   bindTools(events);
+  field.addEventListener('input', () => (edited = true));
+  for (const node of $('labBody').querySelectorAll('[data-path],#guide1,#guide2,#guide3,#tryIt'))
+    node.addEventListener('click', () => (edited = true));
+  saveOpenQuest = () => {
+    if (!field.isConnected || completed || !edited) return;
+    const d = snapshot();
+    const meaningful = d.method !== null || d.value || d.tool || d.help;
+    setStudy('draft/' + k, meaningful ? d : null);
+  };
 }
 $('focus').addEventListener('close', () => {
   $('frame').innerHTML = '';
   $('sub').textContent = '';
 });
 $('book').addEventListener('keydown', (e) => {
+  const fold = e.target.closest('[data-think]');
+  if (fold && ['Enter', ' '].includes(e.key)) {
+    e.preventDefault();
+    if (!e.repeat) fold.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    return;
+  }
   let star = e.target.closest('[data-star]');
   if (star && ['Enter', ' '].includes(e.key)) {
     e.preventDefault();

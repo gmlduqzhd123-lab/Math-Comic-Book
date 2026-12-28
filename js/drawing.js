@@ -230,7 +230,16 @@ function diagram(cmd, X, Y, W, H) {
     rows.forEach((r, i) => {
       let [n, d] = r.split(',').map(Number);
       for (let t = 0; t < d; t++)
-        b += rect((w * t) / d, i * 33 + 1, w / d, 28, t < n ? [teal, gold, '#945fd1'][i] : iv, 0, INK, 2);
+        b += rect(
+          (w * t) / d,
+          i * 33 + 1,
+          w / d,
+          28,
+          t < n ? (v === '4,12;3,12' ? ['#5eb8f8', '#ff87ad'] : [teal, gold, '#945fd1'])[i] : iv,
+          0,
+          INK,
+          2,
+        );
     });
   }
   if (key === 'dots') {
@@ -241,7 +250,15 @@ function diagram(cmd, X, Y, W, H) {
         16 + (t % n) * 32,
         16 + Math.floor(t / n) * 32,
         12,
-        (m === 20 ? t % n < 3 : !j || t < j) ? (m === 12 ? red : teal) : iv,
+        (m === 20 ? t % n < 3 : !j || t < j)
+          ? m === 12
+            ? red
+            : m === 18
+              ? BLUE
+              : m === 20 || m === 24
+                ? gold
+                : teal
+          : iv,
         INK,
         2,
       );
@@ -262,9 +279,9 @@ function diagram(cmd, X, Y, W, H) {
     w -= 13;
   }
   if (key === 'steps') {
-    h = 85;
+    h = 93;
     for (let i = 0; i < 2; i++) {
-      let y = 15 + i * 55;
+      let y = 19 + i * 55;
       b += line(0, y, w, y);
       for (let t = 0; t <= j; t += a[i]) {
         b += circle((w * t) / j, y, 17, t === j ? gold : iv, INK, 2) + tx(t, (w * t) / j, y, 21, INK, 29);
