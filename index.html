@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>우리 학교 지하에 12층이 있다고?! · 초등 수학 5</title>
+    <meta
+      name="description"
+      content="사라진 축제를 찾아 지하 12층으로! 초등 5학년 수학 12개 단원을 웹툰 240쪽과 미션 36개로 만나 보세요."
+    />
+    <meta name="theme-color" content="#1b1532" />
+    <meta property="og:type" content="book" />
+    <meta property="og:title" content="우리 학교 지하에 12층이 있다고?!" />
+    <meta
+      property="og:description"
+      content="사라진 축제와 양말의 비밀 · 초등 수학 5학년 1학기와 2학기 전 단원"
+    />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:url" content="https://gmlduqzhd123-lab.github.io/Math-Comic-Book/" />
+    <meta property="og:image" content="https://gmlduqzhd123-lab.github.io/Math-Comic-Book/preview.png" />
+    <meta
+      property="og:image:alt"
+      content="우리 학교 지하에 12층이 있다고?! 표지와 분수, 대칭 단원 미리보기"
+    />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="./font/Jua.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./font/BlackHanSans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./reader.css" />
+    <script defer src="./js/book.js"></script>
+    <script defer src="./js/illustrations.js"></script>
+    <script defer src="./js/missions.js"></script>
+    <script defer src="./js/drawing.js"></script>
+    <script defer src="./js/pages.js"></script>
+    <script defer src="./js/reader.js"></script>
+  </head>
+  <body>
+    <header>
+      <button id="mark" aria-label="표지로 가기">
+        <strong>B12</strong><span>우리 학교 지하에 <em>12층</em>이 있다고?!</span>
+      </button>
+      <div id="now"></div>
+      <nav class="controls" aria-label="독서 도구">
+        <button id="contents" data-i="menu">목차</button
+        ><button
+          id="save"
+          data-i="bookmark"
+          title="이 쪽 책갈피"
+          aria-label="이 쪽 책갈피"
+          aria-pressed="false"
+        >
+          <span class="hideSm">책갈피</span>
+        </button>
+        <button id="textmode" title="대사 읽기" aria-label="대사 읽기" data-i="text">
+          <span class="hideSm">대사</span>
+        </button>
+        <button id="teach" title="수업 모드" data-i="teach" aria-pressed="false">수업</button>
+        <button id="full" title="전체 화면" aria-label="전체 화면" data-i="full"></button>
+      </nav>
+    </header>
+    <nav id="rail" aria-label="보기와 탐구"></nav>
+    <dialog id="lab" aria-labelledby="labTitle">
+      <div class="dh">
+        <h2 id="labTitle"></h2>
+        <button id="quit" aria-label="닫기">닫기 ×</button>
+      </div>
+      <div class="inner" id="labBody"></div>
+    </dialog>
+    <dialog id="focus" aria-label="컷 확대">
+      <header>
+        <button id="prevCut">‹ 이전 컷</button><strong id="cutPos"></strong
+        ><button id="nextCut">다음 컷 ›</button><button id="exitCut">닫기 ×</button>
+      </header>
+      <section id="frame"></section>
+      <p id="sub"></p>
+    </dialog>
+    <main id="desk" aria-label="만화 전자책">
+      <div id="tray">
+        <div id="book">
+          책을 펼치는 중…<noscript>이 책을 보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+        </div>
+      </div>
+      <button id="prev" aria-label="이전" data-i="left"></button
+      ><button id="next" aria-label="다음" data-i="right"></button>
+    </main>
+    <footer>
+      <div class="controls">
+        <button id="thumb" data-i="grid" aria-label="미리보기" title="미리보기">
+          <span class="hideMid">미리보기</span></button
+        ><button id="wide" data-i="book" title="한 쪽 또는 두 쪽 보기" aria-label="한 쪽 또는 두 쪽 보기">
+          <span class="hideMid" id="wideLabel">두 쪽</span>
+        </button>
+      </div>
+      <div class="controls">
+        <button id="back" data-i="left" aria-label="이전 장"></button
+        ><input
+          id="jump"
+          type="text"
+          inputmode="numeric"
+          aria-label="본문 쪽 입력"
+          autocomplete="off"
+          maxlength="3"
+        /><span id="counter"> / 240</span><button id="forward" data-i="right" aria-label="다음 장"></button>
+      </div>
+      <input id="seek" type="range" aria-label="전체 읽기 위치" min="0" max="247" value="0" />
+      <span id="status"></span><button id="reveal" hidden>펼치기</button>
+      <div class="controls">
+        <button id="minus" aria-label="축소" title="축소" data-i="minus"></button
+        ><button id="zoom" title="화면 맞춤">100%</button
+        ><button id="plus" aria-label="확대" title="확대" data-i="plus"></button>
+      </div>
+    </footer>
+    <div id="sr" class="sr" aria-live="polite"></div>
+    <div role="status" id="tip" hidden></div>
+    <dialog id="drawer" aria-labelledby="heading">
+      <div class="dh">
+        <h2 id="heading">책 살펴보기</h2>
+        <button id="close" data-i="close" aria-label="닫기"></button>
+      </div>
+      <div id="tabs"></div>
+      <div id="panels"></div>
+    </dialog>
+  </body>
+</html>

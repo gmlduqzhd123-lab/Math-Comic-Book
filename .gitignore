@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.zip
+*.pdf
+*.xlsx
+*.log
+playwright-report/
+test-results/
