@@ -1600,3 +1600,86 @@ body.classmode #desk > button {
     max-height: 20dvh;
   }
 }
+/* 앱 설치 · QR · 저작권 */
+.ys {
+  background: #ffffff14;
+  margin-left: 4px;
+  gap: 4px;
+}
+.ysWide {
+  white-space: pre;
+}
+#credit {
+  display: none;
+  position: absolute;
+  inset: auto 0 0;
+  padding: 3px 6px 5px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 18px;
+  color: #ffffffc9;
+}
+.atCover #credit {
+  display: block;
+}
+#credit a {
+  color: inherit;
+}
+#drawerFoot {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 9px 14px max(9px, env(safe-area-inset-bottom));
+  border-top: 1px solid #22183d24;
+}
+#drawerFoot button {
+  flex: 1;
+  background: #ece4fa;
+}
+#drawerFoot p {
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+}
+#drawerFoot a {
+  color: inherit;
+}
+.classmode .ys {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .ysWide {
+    display: none;
+  }
+}
+/* 좁은 화면: 표지에서만 맨 윗줄에 두고, 읽는 동안에는 목차 아래의 버튼을 쓴다 */
+@media (max-width: 600px) {
+  body:not(.atCover) .ys,
+  .atCover #save,
+  .atCover #textmode {
+    display: none;
+  }
+  .ys {
+    margin-left: 2px;
+  }
+  #credit {
+    font-size: 11px;
+  }
+}
+@media (max-width: 880px) {
+  #mark span {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .atCover #full {
+    display: none;
+  }
+  .atCover header button {
+    padding-inline: 4px;
+  }
+  #credit {
+    font-size: 10px;
+  }
+}

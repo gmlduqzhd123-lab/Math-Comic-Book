@@ -1,0 +1,17 @@
+{
+  "id": "/Math-Comic-Book/",
+  "name": "우리 학교 지하에 12층이 있다고?!",
+  "short_name": "지하 12층 수학",
+  "description": "초등 5학년 수학 12개 단원을 웹툰 240쪽과 미션 36개로 만나는 전자책",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#191333",
+  "theme_color": "#1b1532",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
