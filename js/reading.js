@@ -44,7 +44,7 @@ function selectPage(i) {
   if (pos !== i) stopVoice();
   pos = i;
   if ($('book').classList.contains('river')) ids = [pos];
-  read.add(i);
+  storeItem('read', i);
   syncPosition();
   remember();
 }
@@ -136,7 +136,7 @@ function river() {
               (splash
                 ? pic('P' + ch, -1, 0, 0, 800, 665, false, false, 0.32)
                 : kind === 'wide'
-                  ? pic('W' + ch, -1, 0, 0, 800, 400)
+                  ? wideScene(r, 800, 400)
                   : heroArt(r, 0, 0, 800, 400)) +
                 star(r, 0, 0, 800, 400) +
                 sfx(r.fx, r.p % 2 ? 128 : 665, splash ? 569 : 322, 62, 202, YEL, -9),
@@ -187,7 +187,7 @@ function fit2(anchor = null) {
   b.style.height = 'auto';
   b.style.width =
     Math.round(Math.min(innerHeight <= 520 ? 800 : 680, $('desk').clientWidth - 20) * scale) + 'px';
-  b.style.setProperty('--typeScale', scale);
+  b.style.setProperty('--typeScale', scale * typeSize);
   const good =
     anchor &&
     /^\d+-(?:head|\d+)$/.test(anchor.id) &&
@@ -216,7 +216,14 @@ function showMenus(show, preserve = true) {
   if (point) fit2(point);
 }
 function watchRiver() {
-  if (teacher || mode2 !== 'scroll' || !$('book').classList.contains('river') || resizeBusy || holdingPlace)
+  if (
+    questionMode ||
+    teacher ||
+    mode2 !== 'scroll' ||
+    !$('book').classList.contains('river') ||
+    resizeBusy ||
+    holdingPlace
+  )
     return;
   const tray = $('tray'),
     top = tray.getBoundingClientRect().top + 22;
@@ -243,6 +250,7 @@ function updateLayout() {
   clearTimeout(resize);
   resize = setTimeout(() => {
     resizeBusy = false;
+    if (questionMode || !document.body.dataset.ready) return;
     if (!teacher && !modeChoice && phoneLayout()) mode2 = 'scroll';
     if (!phoneLayout()) showMenus(true, false);
     if (!teacher && mode2 === 'scroll' && $('book').classList.contains('river')) fit2(anchor);

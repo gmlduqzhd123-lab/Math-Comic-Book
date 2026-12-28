@@ -306,6 +306,15 @@ function diagram(cmd, X, Y, W, H) {
   if (key === 'shape') {
     w = 245;
     h = 110;
+    const obtuse = (pair = false) =>
+      pl('18 90H158L214 6', pale) +
+      (pair ? pl('18 90L74 6H214', gold) : '') +
+      dash(158, 90, 225, 90) +
+      dash(214, 6, 214, 90) +
+      path('M202 90v-12h12', 'none', PINK, 3) +
+      tx(6, 232, 51, 23, PINK) +
+      tx(10, 88, 102, 23);
+
     b = {
       pent: pl(
         Array.from({ length: 5 }, (_, i) => [
@@ -328,12 +337,8 @@ function diagram(cmd, X, Y, W, H) {
         path('M102 79h11v11', 'none', PINK, 3) +
         tx(5, 119, 59, 23) +
         tx(8, 107, 104, 23),
-      obt:
-        pl('18 90H158L214 6', pale) +
-        dash(158, 90, 225, 90) +
-        tx(6, 232, 51, 23) +
-        tx(10, 90, 102, 23) +
-        path('M202 90v-12h12', 'none', PINK, 3),
+      obt: obtuse(),
+      obtPair: obtuse(true),
       diamond:
         rect(38, 4, 170, 102, iv, 0, INK, 2) +
         pl('38 55L123 4L208 55L123 106', pale) +
@@ -348,6 +353,9 @@ function diagram(cmd, X, Y, W, H) {
       split:
         pl('55 95L71 15H167L183 95', pale) +
         pl('55 95L71 15H167', gold) +
+        dash(142, 15, 142, 95) +
+        path('M142 85h10v10', 'none', PINK, 2) +
+        tx(5, 154, 56, 19, PINK) +
         tx(6, 119, 3, 21) +
         tx(8, 119, 107, 21),
     }[v];
@@ -401,7 +409,7 @@ function diagram(cmd, X, Y, W, H) {
       b =
         pl('8 90V14L66 90', gold) +
         pl('159 90V14L101 90', pale) +
-        dash(84, -2, 84, 106) +
+        dash(83.5, -2, 83.5, 106) +
         pl('216 90V14L274 90', gold) +
         pl('367 14V90L309 14', pale) +
         pt(291.5, 52);

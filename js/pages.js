@@ -69,6 +69,14 @@ function titlebar(r) {
   );
 }
 const spreads = [6, 4, 10, 16, 6, 16, 18, 8, 18, 6, 16, 18];
+// 책 보기에는 펼침 한 장, 이어 읽기에는 전경과 다음 장면 한 장씩 쓴다.
+function reaction(c, x, y, w, h) {
+  const key = 'Action' + Math.ceil(c / 3);
+  return pic(key, (c - 1) % 3, x, y, w, h);
+}
+function wideScene(r, w, h) {
+  return r.p === spreads[r.ch - 1] ? pic('W' + r.ch, -1, 0, 0, w, h) : reaction(r.ch, 0, 0, w, h);
+}
 function pageWord(r, k) {
   return k === 'M' && r.n >= 236 ? '별이' : NAMES[k];
 }
@@ -517,7 +525,7 @@ function cover(label = '초등 수학 5  ·  1학기 + 2학기') {
     sfx('우리 학교 지하에', 444, 137, 86, 760, 'white', -3) +
     sfx('12층이 있다고?!', 444, 246, 115, 810, YEL, -3) +
     rect(177, 1179, 534, 54, INK, 28) +
-    tx('개정판 3.0   ·   사라진 축제와 양말의 비밀', 444, 1205, 30, 'white', 480)
+    tx('개정판 4.0   ·   사라진 축제와 양말의 비밀', 444, 1205, 30, 'white', 480)
   );
 }
 function intro(kind) {
@@ -630,7 +638,7 @@ function endPage(z) {
             tx(k, 105, 715 + i * 164, 37, YEL, 94) + block(v, 500, 715 + i * 164, 607, 137, 32, 'white'),
         )
         .join('') +
-      tx('2022 개정 수학과 교육과정 연계  ·  창작 학습 만화  ·  개정 3.0', 444, 1194, 25, 'white')
+      tx('2022 개정 수학과 교육과정 연계  ·  창작 학습 만화  ·  개정 4.0', 444, 1194, 25, 'white')
     );
   let start = (z - 244) * 6;
   s += tx(z - 243 + '학기  ·  돌아보기', 48, 97, 58, YEL, 788, 'Black', 'start');

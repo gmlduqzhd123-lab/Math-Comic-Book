@@ -5,7 +5,8 @@ let returnPlace = null,
   inkObserver;
 function resetInk() {
   inkObserver?.disconnect();
-  ink = [];
+  inkLayers = [[], [], []];
+  stageInk(0);
   inkTool = 'off';
 }
 function toggleClass() {
@@ -83,24 +84,55 @@ function teacherTools() {
   ['hideAll', 'goHint', 'goAnswer'].forEach((id, i) => listen(id, () => changePhase(i)));
   clockText();
 }
-function sharePage() {
-  const u = new URL(location.href);
-  u.hash = 'p=' + (pos - 3);
-  u.search = '';
-  const link = u.href;
+// QR에는 장면, 차시, 교사가 선택한 공개 단계만 담는다. 필기와 학습 기록은 보내지 않는다.
+let questionMode = false,
+  inkLayers = [[], [], []];
+function sharePage(what = 'question') {
+  if (typeof what !== 'string') what = 'question';
+  const url = new URL(location.href);
+  url.search = '';
+  const bookLink = what === 'book',
+    stage = what === 'stage' ? phase : 0;
+  const r = pages[pos - 4],
+    subject = lessonId || 'p' + r.n;
+  url.hash = bookLink ? 'p=' + r.n : 'class=' + subject + '&step=' + stage;
+  const title = bookLink ? '본문 ' + r.n + '쪽 공유' : ['문제만 공유', '힌트 공유', '정답 공유'][stage];
   const qr = qrcode(0, 'M');
-  qr.addData(link);
+  qr.addData(url.href);
   qr.make();
+  const choose = (id, label, kind) =>
+    '<button id="' + id + '" aria-pressed="' + (what === kind) + '">' + label + '</button>';
   openLab(
-    '학생과 ' + (pos - 3) + '쪽 함께 보기',
-    '<div id="codePage">' +
+    title,
+    '<div class="flex shareTabs">' +
+      choose('shareQuestion', '문제만 공유', 'question') +
+      (phase ? choose('shareStage', phase === 1 ? '힌트 공유' : '정답 공유', 'stage') : '') +
+      choose('shareBook', '본문 공유', 'book') +
+      '</div>' +
+      '<div id="codePage" aria-label="' +
+      title +
+      ' QR">' +
       qr.createSvgTag(6, 24) +
-      '</div><p>학생이 카메라로 비추면 이 장면이 독서 화면으로 열려요.</p><input id="pageURL" aria-label="학생용 링크" readonly><button id="copyURL">복사</button>',
+      '</div><p class="qrInfo">' +
+      (bookLink
+        ? '웹툰 독서 화면입니다. 본문에 풀이가 나올 수 있어요.'
+        : stage === 0
+          ? '학생은 문제만 봅니다. 교사가 힌트나 정답을 열고 해당 단계 QR을 다시 공유하면 학생이 새 내용을 볼 수 있어요.'
+          : '이 QR은 ' +
+            (stage === 1 ? '힌트를' : '풀이와 정답을') +
+            ' 보여 줍니다. 교사의 판서는 공유되지 않아요.') +
+      '</p><div class="copyRow"><input id="pageURL" aria-label="학생용 링크" readonly><button id="copyURL">복사</button></div>',
   );
-  $('pageURL').value = link;
+  $('pageURL').value = url.href;
+  for (const [id, name] of [
+    ['shareQuestion', 'question'],
+    ['shareStage', 'stage'],
+    ['shareBook', 'book'],
+  ])
+    if ($(id)) listen(id, () => sharePage(name));
   listen('copyURL', async () => {
     try {
-      await navigator.clipboard.writeText(link);
+      await navigator.clipboard.writeText(url.href);
       $('copyURL').textContent = '복사 완료';
     } catch {
       $('pageURL').select();
@@ -108,6 +140,54 @@ function sharePage() {
     }
   });
 }
+function openStudent() {
+  const m = /^#class=(p\d{1,3}|M5-\d\d-\d\d)&step=([012])$/.exec(location.hash);
+  if (!m) return false;
+  const lesson = book.lessons.find((l) => l.id === m[1]);
+  const n = lesson?.n ?? Number(m[1].slice(1));
+  if (!Number.isInteger(n) || !bodyPage(n + 3)) return false;
+  questionMode = true;
+  pos = n + 3;
+  lessonId = lesson?.id || '';
+  phase = +m[2];
+  teacher = false;
+  const content = classPage().split('<canvas')[0];
+  document.body.className = 'studentPage';
+  document.body.innerHTML =
+    '<main aria-label="우리 반 수학 문제"><div class="studentBar"><b>지하 12층　·　함께 풀기</b><span>' +
+    ['문제', '힌트', '정답'][phase] +
+    '</span></div><div id="book" class="board">' +
+    content +
+    '</div><p class="studentNote">' +
+    [
+      '먼저 답을 예상하고, 친구에게 풀이 방법을 설명해 보세요.',
+      '내가 생각한 방법과 이 힌트를 비교해 보세요.',
+      '내가 구한 답과 비교하고 다른 풀이도 찾아보세요.',
+    ][phase] +
+    '</p></main>';
+  document.title = '함께 풀기 · ' + n + '쪽';
+  document.body.dataset.ready = 'yes';
+  return true;
+}
+function stageInk(n) {
+  ink = inkLayers[n];
+}
+
+// 자유 장면의 설명이나 완성된 그림에는 답이 들어갈 수 있다. 마지막 단계에서만 공개한다.
+const sceneQuestions = [
+  '여러 계산 가운데 먼저 할 일은 무엇일까?',
+  '같은 수씩 묶거나 일정한 간격을 찾으면 어떤 일이 해결될까?',
+  '함께 변하는 두 양은 무엇일까?',
+  '크기를 비교하려면 어떤 기준을 맞춰야 할까?',
+  '두 양을 합치거나 덜어 내기 전에 어떤 눈금이 필요할까?',
+  '둘레나 넓이를 구하려면 어디를 재야 할까?',
+  '기준에 딱 맞는 값도 넣어야 할까? 상황을 상상해 봐.',
+  '전체는 무엇이고 그중 어느 부분을 구할까?',
+  '두 모양을 어떻게 움직이면 포개질까?',
+  '계산하기 전에 결과가 얼마나 될지 어떻게 예상할까?',
+  '어느 면과 어느 모서리가 만날까?',
+  '어떤 자료를 모으면 친구들의 결정을 도울 수 있을까?',
+];
 function classPage() {
   const r = pages[pos - 4],
     g = curG(),
@@ -123,14 +203,20 @@ function classPage() {
           answer: '1/2컵과 1/3컵이야. 3/6컵 + 2/6컵 = 5/6컵.',
         }
       : {
-          question: r.cap,
-          visual: r.top.startsWith('@') ? r.top : '',
+          question: phase === 2 ? r.cap : sceneQuestions[r.ch - 1],
+          visual: phase === 2 && r.top.startsWith('@') ? r.top : '',
           talk: '친구들이 알아낸 단서는 무엇일까? 다음 대사를 상상해 보자.',
           hint: r.a.slice(2),
           answer: r.b.slice(2) + '  ' + (r.top.startsWith('@') ? '' : r.top + '　') + r.bottom,
         };
   const v = l
-    ? { question: l.task, answer: l.expected, hint: l.strategy, talk: l.prompt, visual: '' }
+    ? {
+        question: l.task,
+        answer: l.expected,
+        hint: l.strategy,
+        talk: l.prompt,
+        visual: l.id === 'M5-16-11' ? '@shape:obt' : '',
+      }
     : r.n === g.n
       ? g
       : current;
@@ -148,7 +234,13 @@ function classPage() {
     esc(sub) +
     '</span></div>' +
     '<div class="boardGrid"><div class="sceneHolder">' +
-    svgWrap(heroArt(r, 0, 0, 740, 375), 0, 0, 740, 375) +
+    svgWrap(
+      r.p === spreads[r.ch - 1] + 1 ? reaction(r.ch, 0, 0, 740, 375) : heroArt(r, 0, 0, 740, 375),
+      0,
+      0,
+      740,
+      375,
+    ) +
     (figure ? '<div class="boardPic">' + figure + '</div>' : '') +
     '</div><div class="boardText"><h2>' +
     richText(v.question) +
@@ -229,7 +321,7 @@ function bindInk() {
     paint();
   });
   listen('clearInk', () => {
-    ink = [];
+    ink.length = 0;
     paint();
   });
 }

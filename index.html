@@ -1,12 +1,16 @@
 <!doctype html>
-<html lang="ko" data-qr-url="https://gmlduqzhd123-lab.github.io/Math-Comic-Book/" data-qr-name="우리 학교 지하에 12층이 있다고?!">
+<html
+  lang="ko"
+  data-qr-url="https://gmlduqzhd123-lab.github.io/Math-Comic-Book/"
+  data-qr-name="우리 학교 지하에 12층이 있다고?!"
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>우리 학교 지하에 12층이 있다고?! · 초등 수학 5</title>
     <meta
       name="description"
-      content="사라진 축제를 찾아 지하 12층으로! 초등 5학년 수학 12개 단원을 웹툰 240쪽과 미션 36개로 만나 보세요."
+      content="사라진 축제를 찾아 지하 12층으로! 초등 5학년 수학 12개 단원을 웹툰 240쪽, 미션 36개, 개념 문제 25개와 가능성 실험으로 만나 보세요."
     />
     <meta name="theme-color" content="#1b1532" />
     <meta property="og:type" content="book" />
@@ -29,19 +33,22 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="preload" href="./font/Jua.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./font/BlackHanSans.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./reader.css?v=3.1" />
+    <link rel="stylesheet" href="./reader.css?v=4" />
     <script defer src="./ys-install.js"></script>
     <script defer src="./ys-qr.js"></script>
-    <script defer src="./js/book.js?v=3"></script>
-    <script defer src="./js/illustrations.js?v=3"></script>
-    <script defer src="./js/missions.js?v=3"></script>
-    <script defer src="./js/drawing.js?v=3"></script>
-    <script defer src="./js/pages.js?v=3"></script>
-    <script defer src="./js/qrcode.js?v=3"></script>
-    <script defer src="./js/activities.js?v=3"></script>
-    <script defer src="./js/reading.js?v=3"></script>
-    <script defer src="./js/classroom.js?v=3"></script>
-    <script defer src="./js/reader.js?v=3.1"></script>
+    <script defer src="./js/book.js?v=4"></script>
+    <script defer src="./js/illustrations.js?v=4"></script>
+    <script defer src="./js/missions.js?v=4"></script>
+    <script defer src="./js/drawing.js?v=4"></script>
+    <script defer src="./js/pages.js?v=4"></script>
+    <script defer src="./js/qrcode.js?v=4"></script>
+    <script defer src="./js/activities.js?v=4"></script>
+    <script defer src="./js/reading.js?v=4"></script>
+    <script defer src="./js/classroom.js?v=4"></script>
+    <script defer src="./js/progress.js?v=4"></script>
+    <script defer src="./js/practice-links.js?v=4"></script>
+    <script defer src="./js/further.js?v=4"></script>
+    <script defer src="./js/reader.js?v=4"></script>
   </head>
   <body>
     <header>
@@ -65,11 +72,16 @@
         </button>
         <button id="teach" title="수업 모드" data-i="teach" aria-pressed="false">수업</button>
         <button id="full" title="전체 화면" aria-label="전체 화면" data-i="full"></button
-        ><button class="ys" data-ys-install aria-label="앱 설치">📲 <span class="ysWide">앱 </span>설치</button
+        ><button class="ys" data-ys-install aria-label="앱 설치">
+          📲 <span class="ysWide">앱 </span>설치</button
         ><button class="ys" data-qr aria-label="QR 코드로 접속">📱 QR</button>
       </nav>
     </header>
     <nav id="rail" aria-label="보기와 탐구"></nav>
+    <aside id="backMission" hidden aria-label="참고한 본문">
+      <span id="draftLabel"></span><button id="resumeQuest">↩ 풀던 미션으로</button
+      ><button id="dismissDraft" aria-label="미션 돌아가기 닫기">닫기</button>
+    </aside>
     <dialog id="lab" aria-labelledby="labTitle">
       <div class="dh">
         <h2 id="labTitle"></h2>

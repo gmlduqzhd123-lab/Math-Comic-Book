@@ -1683,3 +1683,334 @@ body.classmode #desk > button {
     font-size: 10px;
   }
 }
+
+/* 미션을 잠시 내려놓고 장면을 읽는다. */
+body.hasDraft:not(.immersed) {
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+}
+body.hasDraft.immersed {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+#backMission {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: #fcf0bd;
+  color: #2d1b46;
+  padding: 4px;
+  font: 17px Jua;
+}
+#resumeQuest {
+  background: #39216a;
+  color: white;
+}
+#backMission button {
+  min-height: 34px;
+  padding: 4px 12px;
+  font: 16px Jua;
+}
+#backMission #dismissDraft {
+  color: #58378c;
+}
+body.hasDraft.immersed #menus {
+  top: 49px;
+}
+#lab .reviewBtn,
+#lab #rewardReveal {
+  background: #ede6ff;
+  color: #3a2270;
+  width: 100%;
+  margin: 4px 0 10px;
+  border: 1px solid #cfb8f2;
+}
+#lab #rewardReveal {
+  background: #fff2b9;
+  color: #513410;
+  border-color: #efce73;
+}
+#rewardScene {
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: #2d1d50;
+  overflow: hidden;
+}
+#lab #rewardScene p {
+  font: 19px/1.44 Jua;
+  padding: 14px 17px;
+  color: white;
+}
+#lab #reviewSel {
+  min-width: 140px;
+  margin: 0;
+}
+#lab .concept,
+#lab #chance {
+  background: #fff;
+  padding: 15px;
+  border: 1px solid #e6dbe6;
+  border-radius: 17px;
+  margin: 16px auto;
+}
+#lab .concept small {
+  font: 16px Jua;
+  color: #644493;
+}
+#lab .concept h3 {
+  margin: 5px 0 14px;
+  font-size: 21px;
+}
+#lab .concept p.response {
+  font-size: 18px;
+}
+#lab .concept button {
+  min-height: 54px;
+}
+#lab #chance {
+  border: 2px solid #a78ad2;
+  background: linear-gradient(#f3eeff, white);
+  text-align: center;
+}
+#lab #chance h3 {
+  margin: 0 0 10px;
+}
+#lab #chance p {
+  font: 18px/1.42 Jua;
+  padding: 6px 0;
+}
+.drawStage {
+  display: grid;
+  position: relative;
+  place-items: center;
+  min-height: 150px;
+  margin: 2px auto 12px;
+}
+.wheelMark {
+  position: absolute;
+  top: -7px;
+  z-index: 1;
+  color: #30204e;
+  font-size: 22px;
+}
+#disk {
+  position: relative;
+  margin-top: 17px;
+  display: flex;
+  width: 144px;
+  height: 144px;
+  align-items: center;
+  border: 5px solid white;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #2754b1 0 50%, #ffd149 50%);
+  box-shadow:
+    0 0 0 3px #443161,
+    0 6px 0 #24193c33;
+  transition: transform 0.52s ease-out;
+}
+#disk:after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 8px);
+  background: white;
+  border: 3px solid #29194c;
+  border-radius: 50%;
+}
+#disk span {
+  width: 50%;
+  font: 19px Jua;
+  transition: transform 0.55s ease-out;
+}
+#disk span:first-child {
+  color: white;
+}
+.marbles {
+  display: grid;
+  position: relative;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  border-radius: 14px 14px 40% 40%;
+  border: 4px solid #492d6f;
+  border-top: 0;
+  padding: 14px 23px;
+  background: #eee5ff;
+}
+.marbles span,
+.tokens i {
+  background: #ffd149;
+  color: #3b245a;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 19px Jua;
+  width: 44px;
+  height: 44px;
+  box-shadow: inset 0 -4px #0002;
+}
+.tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  justify-content: center;
+}
+.tokens i {
+  width: 27px;
+  height: 27px;
+  font-size: 15px;
+}
+.marbles span:nth-child(odd),
+.tokens .blue {
+  color: white;
+  background: #2754b1;
+}
+#lab #chance .explain {
+  color: #075953;
+  background: #d9f7ed;
+  border-radius: 12px;
+  padding: 11px;
+  margin: 0 0 10px;
+}
+#lab #chance button:disabled {
+  opacity: 0.78;
+}
+#lab #chance button[aria-pressed='true']:disabled {
+  opacity: 1;
+}
+#lab .shareTabs button {
+  min-width: 0;
+  padding: 6px;
+  font: 16px/1.25 Jua;
+  white-space: normal;
+  word-break: keep-all;
+}
+.copyRow {
+  display: flex;
+  gap: 7px;
+}
+#lab #pageURL {
+  flex: 1;
+  margin: 0;
+}
+#lab .qrInfo {
+  font-size: 16px;
+  margin: 10px 0;
+}
+#lab #codePage {
+  max-width: min(335px, 48dvh);
+}
+body.studentPage {
+  display: block;
+  overflow: auto;
+  min-height: 100dvh;
+  height: 100dvh;
+  background: radial-gradient(ellipse at top, #534584, #17102d);
+  padding: max(14px, env(safe-area-inset-top)) 8px 26px;
+}
+.studentPage main {
+  width: min(1160px, 100%);
+  margin: auto;
+}
+.studentBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 6px 3% 20px;
+  font: clamp(20px, 3vw, 28px) Jua;
+}
+.studentBar b {
+  font-weight: normal;
+}
+.studentBar span {
+  background: #ffde62;
+  color: #301d5a;
+  border-radius: 25px;
+  padding: 5px 18px;
+}
+.studentNote {
+  text-align: center;
+  margin: 20px 5px 0;
+  font: clamp(17px, 2vw, 22px)/1.45 Jua;
+  word-break: keep-all;
+}
+.studentPage #book.board {
+  width: 100%;
+}
+.studentPage .boardText {
+  min-width: 0;
+}
+.studentPage .boardHead span {
+  max-width: 63%;
+}
+.widthBook #book:not(.board) {
+  align-self: flex-start;
+  margin-top: 6px;
+}
+#rail #fitControl,
+#rail #typeControl {
+  color: #e6d9ff;
+  background: #ffffff10;
+}
+#book .mathCard,
+.flowPanel .speech {
+  overflow-wrap: anywhere;
+}
+#book .sceneArt {
+  background: #30224b;
+}
+@media (max-width: 480px) {
+  #rail {
+    gap: 2px;
+  }
+  body:not(.classmode) #rail button {
+    font: 15px Jua;
+    padding-inline: 6px;
+    min-height: 36px;
+  }
+  body:not(.classmode) #rail i {
+    display: none;
+  }
+  #backMission {
+    font-size: 15px;
+    gap: 3px;
+  }
+  #backMission button {
+    font-size: 15px;
+    padding-inline: 6px;
+  }
+  #lab .concept,
+  #lab #chance {
+    padding: 10px;
+  }
+  .studentPage .sceneHolder:has(.boardPic) {
+    grid-template-columns: 1fr;
+  }
+  .studentPage .boardPic svg {
+    max-height: 175px;
+  }
+}
+@media (max-width: 379px) {
+  body:not(.classmode) #rail button {
+    font-size: 14px;
+    padding-inline: 4px;
+  }
+}
+@media (max-height: 520px) {
+  #backMission {
+    padding: 1px;
+  }
+  #backMission button {
+    min-height: 30px;
+  }
+  #lab #codePage {
+    max-width: min(72dvh, 305px);
+  }
+  .studentBar {
+    margin-block: 0 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #disk,
+  #disk span {
+    transition: none;
+  }
+}

@@ -313,13 +313,8 @@ function practice(c, l = grade) {
       );
     }
     if (l === 1) {
-      const t =
-        path('M25 123L195 123L231 21Z', '#58d6cb', INK, 2) +
-        line(195, 123, 231, 123, INK, 2, '4 3') +
-        line(231, 123, 231, 21, INK, 2, '4 3') +
-        tx('10m', 110, 140, 16) +
-        tx('6m', 257, 78, 16);
-      let both = fig(t + path('M25 123L61 21L231 21Z', '#ffcb53', INK, 2));
+      const t = diagram('@shape:obt', 160, 77, 292, 136);
+      const both = fig(diagram('@shape:obtPair', 160, 77, 292, 136));
       return steps('삼각형 두 장', '같은 삼각형을 돌려 붙여 평행사변형을 만들어 봐.', [
         [fig(t), '밑변 10m, 수직 높이 6m'],
         [both, '두 장의 넓이 10 × 6 = 60m²', '한 장 더 붙이기'],
