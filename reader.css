@@ -2352,6 +2352,41 @@ body.fullView:not(.toolsOpen) > :is(header, #rail, footer),
   scrollbar-width: none;
   padding: 0;
 }
+/* 전체 화면으로 열린 표지에서도 앱 설치와 QR을 맨 윗줄에 둔다. */
+#coverTop {
+  display: none;
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 3;
+  gap: 6px;
+}
+.fullView.atCover:not(.toolsOpen, .classmode) #coverTop {
+  display: flex;
+}
+#coverTop .ys {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  min-height: 40px;
+  padding: 6px 12px;
+  color: white;
+  background: #1a1137d9;
+  border: 1px solid #fff6;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+@media (max-width: 350px) {
+  #coverTop {
+    top: 2px;
+    right: 4px;
+  }
+  #coverTop .ys {
+    min-height: 28px;
+    padding: 2px 10px;
+    font-size: 13px;
+  }
+}
 .fullView #tray::-webkit-scrollbar {
   display: none;
 }
