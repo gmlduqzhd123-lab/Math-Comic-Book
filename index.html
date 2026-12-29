@@ -33,7 +33,7 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="preload" href="./font/Jua.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./font/BlackHanSans.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./reader.css?v=6" />
+    <link rel="stylesheet" href="./reader.css?v=6.0.2" />
     <script defer src="./ys-install.js"></script>
     <script defer src="./ys-qr.js"></script>
     <script defer src="./js/book.js?v=6"></script>
@@ -151,6 +151,10 @@
       </div>
     </footer>
     <button id="menus" hidden aria-label="독서 도구 보이기">☰ 메뉴</button>
+    <div id="coverTop">
+      <button class="ys" data-ys-install aria-label="앱 설치">📲 앱 설치</button>
+      <button class="ys" data-qr aria-label="QR 코드로 접속">📱 QR</button>
+    </div>
     <nav id="fullDock" class="rest" hidden aria-label="전체 화면 도구">
       <button id="fullPrev" data-i="left" aria-label="이전 장"></button>
       <button id="fullMenu" data-i="menu">도구</button>
