@@ -1,7 +1,7 @@
 // 인터넷이 있으면 항상 새 파일을 쓰고, 없을 때만 저장해 둔 파일을 쓴다.
 // 그림은 한꺼번에 미리 받지 않고, 한 번 본 장면만 저장한다.
 // 같은 주소의 다른 앱과 캐시 저장소를 함께 쓰므로 이 앱의 캐시만 지운다.
-const CACHE = 'math-comic-v6';
+const CACHE = 'math-comic-v6.0.1';
 const CACHE_PREFIX = 'math-comic-v';
 const CORE = [
   './',
@@ -30,7 +30,7 @@ const CORE = [
     'progress',
     'journey',
     'reader',
-  ].map((k) => './js/' + k + '.js?v=6'),
+  ].map((k) => './js/' + k + '.js?v=' + (k === 'reader' ? '6.0.1' : '6')),
 ];
 
 self.addEventListener('install', (event) => {

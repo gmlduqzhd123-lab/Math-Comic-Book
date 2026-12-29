@@ -276,11 +276,9 @@ function fullTools(open, anchor = capturePlace()) {
   } else refresh(0, anchor);
   wakeDock();
 }
-function setFullView(on) {
-  if (on === fullView || questionMode || !document.body.dataset.ready) return;
-  const anchor = capturePlace();
-  if (on) scale = Math.max(1, scale);
+function applyFullView(on) {
   fullView = on;
+  if (!on) startPending = false;
   showMenus(true, false);
   document.body.classList.toggle('fullView', on);
   if (on) deskObserver.observe($('desk'));
@@ -290,15 +288,16 @@ function setFullView(on) {
   $('full')
     .querySelector('path')
     .setAttribute('d', on ? icons.shrink : icons.full);
+}
+function setFullView(on) {
+  if (on === fullView || questionMode || !document.body.dataset.ready) return;
+  const anchor = capturePlace();
+  if (on) scale = Math.max(1, scale);
+  applyFullView(on);
   fullTools(false, anchor);
 }
-async function toggleFull() {
-  if (nativeFull()) {
-    const exit = document.exitFullscreen || document.webkitExitFullscreen;
-    await exit.call(document);
-    return;
-  }
-  if (fullView) return setFullView(false);
+async function requestBrowserFull() {
+  if (nativeFull() || browserFull.matches) return;
   const root = document.documentElement;
   try {
     if (root.requestFullscreen) await root.requestFullscreen({ navigationUI: 'hide' });
@@ -306,7 +305,34 @@ async function toggleFull() {
   } catch {
     // 브라우저나 앱 내 웹뷰가 요청을 거절해도 현재 창 전체를 채울 수 있다.
   }
+}
+// 첫 렌더링부터 독서 화면을 채운다. 브라우저 전체 화면은 허용된 시점에 한 번만 요청한다.
+let startPending = false;
+function startBrowserFull() {
+  if (!startPending || !fullView || questionMode) return;
+  startPending = false;
+  void requestBrowserFull();
+}
+async function startReaderScreen() {
+  if (nativeFull() || browserFull.matches) return;
+  startPending = true;
+  try {
+    const permission = await navigator.permissions?.query({ name: 'fullscreen', allowWithoutGesture: true });
+    if (permission?.state === 'granted') startBrowserFull();
+  } catch {
+    // 자동 전체 화면 권한을 조회할 수 없으면 첫 독서 동작까지 기다린다.
+  }
+}
+async function toggleFull() {
+  startPending = false;
+  if (nativeFull()) {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    await exit.call(document);
+    return;
+  }
+  if (fullView) return setFullView(false);
   setFullView(true);
+  await requestBrowserFull();
 }
 function syncFullView() {
   setFullView(!!nativeFull() || browserFull.matches);
@@ -314,6 +340,9 @@ function syncFullView() {
 document.addEventListener('fullscreenchange', syncFullView);
 document.addEventListener('webkitfullscreenchange', syncFullView);
 browserFull.addEventListener('change', syncFullView);
+for (const id of ['book', 'fullPrev', 'fullNext']) {
+  $(id).addEventListener('click', startBrowserFull, { capture: true, once: true });
+}
 listen('full', toggleFull);
 listen('exitFull', toggleFull);
 listen('fullPrev', () => step(-1));
@@ -561,6 +590,7 @@ window.addEventListener('keydown', (e) => {
     }[k];
   if (fn) {
     e.preventDefault();
+    if (['arrowleft', 'arrowright', 'pageup', 'pagedown'].includes(k)) startBrowserFull();
     fn();
   }
 });
@@ -582,7 +612,10 @@ $('tray').addEventListener(
     if (!start || e.touches.length) return;
     let dx = e.changedTouches[0].clientX - start[0],
       dy = e.changedTouches[0].clientY - start[1];
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      startBrowserFull();
+      step(dx < 0 ? 1 : -1);
+    }
     start = null;
   },
   { passive: true },
@@ -1489,6 +1522,7 @@ $('book').addEventListener('keydown', (e) => {
   const go = e.target.closest('[data-go]');
   if (go && ['Enter', ' '].includes(e.key)) {
     e.preventDefault();
+    startBrowserFull();
     if (!e.repeat) jump(+go.dataset.go);
     return;
   }
@@ -1559,11 +1593,13 @@ ready().then(() => {
   bindProgress();
   const n = linkedPage();
   if (n !== null) pos = n;
+  applyFullView(true);
+  $('fullDock').hidden = false;
   refresh(0, st.pos === pos ? st.anchor : null);
   if (n === null && pos && st.pos) tell('읽던 곳을 열었어요.');
   window.addEventListener('hashchange', openLink);
   document.body.dataset.ready = 'yes';
-  syncFullView();
+  startReaderScreen();
 });
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   const worker = navigator.serviceWorker;

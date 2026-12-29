@@ -49,9 +49,9 @@
     <script defer src="./js/practice-links.js?v=6"></script>
     <script defer src="./js/further.js?v=6"></script>
     <script defer src="./js/journey.js?v=6"></script>
-    <script defer src="./js/reader.js?v=6"></script>
+    <script defer src="./js/reader.js?v=6.0.1"></script>
   </head>
-  <body>
+  <body class="fullView">
     <header>
       <button id="mark" aria-label="표지로 가기">
         <strong>B12</strong><span>우리 학교 지하에 <em>12층</em>이 있다고?!</span>
@@ -151,7 +151,7 @@
       </div>
     </footer>
     <button id="menus" hidden aria-label="독서 도구 보이기">☰ 메뉴</button>
-    <nav id="fullDock" hidden aria-label="전체 화면 도구">
+    <nav id="fullDock" class="rest" hidden aria-label="전체 화면 도구">
       <button id="fullPrev" data-i="left" aria-label="이전 장"></button>
       <button id="fullMenu" data-i="menu">도구</button>
       <button id="fullPhase" hidden></button>
