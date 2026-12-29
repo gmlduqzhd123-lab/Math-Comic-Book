@@ -447,7 +447,7 @@ function say2(r, key, x, y, w, h, flip = false, tilt = 0, vertical = false) {
       shape2(x, y, w, h, tilt),
   );
 }
-function clue2(r, x, y, w, h) {
+function clue2(r, x, y, w, h, compact = false) {
   let X = x + w / 2,
     inner = w - 47,
     s = '',
@@ -457,6 +457,7 @@ function clue2(r, x, y, w, h) {
     fg = dark ? '#fff' : INK,
     accent = dark ? '#ffdf53' : SEA;
   function row(v, y, hh, z, c) {
+    if (compact && v.includes('/')) z = Math.max(z, Math.min(62, hh * 0.55));
     return !v.includes('/') && len(v, z) > inner
       ? block(v, X, y, inner, hh, z, c)
       : math(v, X, y, inner, z, c);
@@ -476,14 +477,30 @@ function clue2(r, x, y, w, h) {
       r.n !== 177
     ) {
       let ratio = r.bottom.includes('/') ? 0.4 : 0.47;
+      if (compact && r.top.startsWith('@shape:')) ratio = 0.61;
+      if (compact && r.n === 225) ratio = 0.54;
+      if (compact && r.n === 188) ratio = 0.34;
+      // 작은 화면에서도 나눗셈 기호와 그 뒤의 수를 한 줄에 둔다.
+      const lines =
+        compact && r.n === 115
+          ? ['6 × 5 ÷ 2', '+ 8 × 5 ÷ 2', '= 35m²']
+          : compact && r.n === 225
+            ? ['12 ÷ 3일까?', '12 ÷ 4일까?']
+            : null;
+      const cx = x + (w * (1 + ratio)) / 2,
+        space = w * (1 - ratio) - 44;
       s +=
         diagram(r.top, x + (w * ratio) / 2 + 9, y + h / 2, w * ratio - 38, h - 33) +
         line(x + w * ratio, y + 22, x + w * ratio, y + h - 22, '#b5996d', 2, '7 7') +
-        (r.bottom.includes('/')
-          ? math(r.bottom, x + (w * (1 + ratio)) / 2, y + h / 2, w * (1 - ratio) - 38, 42, INK)
-          : block(r.bottom, x + (w * (1 + ratio)) / 2, y + h / 2, w * (1 - ratio) - 44, h - 40, 36, INK));
+        (lines
+          ? lines
+              .map((s, i) => tx(s, cx, y + h / 2 + (i - (lines.length - 1) / 2) * 59, 45, INK, space))
+              .join('')
+          : r.bottom.includes('/')
+            ? math(r.bottom, cx, y + h / 2, space + 6, compact ? 56 : 42, INK)
+            : block(r.bottom, cx, y + h / 2, space, h - 40, 36, INK));
     } else {
-      let a = h - (r.bottom.includes('/') ? 85 : 63);
+      let a = h - (r.bottom.includes('/') ? (compact ? 118 : 85) : 63);
       s +=
         diagram(r.top, X, y + a / 2 + 6, inner, a - 19) +
         row(r.bottom, y + (a + h) / 2 - 3, h - a - 1, 40, INK);
@@ -691,7 +708,7 @@ function cover(label = '초등 수학 5  ·  1학기 + 2학기') {
     sfx('우리 학교 지하에', 444, 137, 86, 760, 'white', -3) +
     sfx('12층이 있다고?!', 444, 246, 115, 810, YEL, -3) +
     rect(177, 1179, 534, 54, INK, 28) +
-    tx('개정판 5.0   ·   사라진 축제와 양말의 비밀', 444, 1205, 30, 'white', 480)
+    tx('개정판 6.0   ·   사라진 축제와 양말의 비밀', 444, 1205, 30, 'white', 480)
   );
 }
 function intro(kind, W = 888, H = 1260) {
@@ -836,7 +853,7 @@ function endPage(z, W = 888, H = 1260) {
             block(v, x + w * 0.564, base + (i + 0.55) * pitch, w * 0.684, pitch - 26, 32, 'white'),
         )
         .join('') +
-      tx('2022 개정 수학과 교육과정 연계  ·  창작 학습 만화  ·  개정 5.0', W / 2, H - 66, 25, 'white')
+      tx('2022 개정 수학과 교육과정 연계  ·  창작 학습 만화  ·  개정 6.0', W / 2, H - 66, 25, 'white')
     );
   }
   let start = (z - 244) * 6;
@@ -944,7 +961,7 @@ function screenJacket(W, H) {
     g(
       'translate(' + cx + ' ' + bottom + ') scale(' + z + ')',
       rect(-273, -27, 546, 54, INK, 27) +
-        tx('개정판 5.0   ·   사라진 축제와 양말의 비밀', 0, 0, 30, 'white', 496) +
+        tx('개정판 6.0   ·   사라진 축제와 양말의 비밀', 0, 0, 30, 'white', 496) +
         '<g class="go" role="button" tabindex="0" aria-label="책 펼치기" data-go="1">' +
         rect(-148, 51, 296, 108, YEL, 54, INK, 6) +
         tx('책 펼치기　›', 0, 105, 42, INK, 246) +
@@ -958,7 +975,8 @@ function landscapeComic(i, W, H) {
     gap = 16,
     y = 82,
     h = H - y - 65;
-  const w = (W - 64 - gap) * 0.53,
+  const geometry = r.top.startsWith('@shape:') || r.n === 188;
+  const w = (W - 64 - gap) * (geometry ? 0.45 : 0.53),
     right = w + 32 + gap,
     rw = W - right - 32;
   let s = titlebar(r, W, H);
@@ -976,7 +994,7 @@ function landscapeComic(i, W, H) {
         'scene',
         image + sfx(r.fx, w - 105, y + h - 85, 68, 220, YEL, -9) + lines.replace(/ data-box="[^"]+"/g, ''),
       ) +
-      clue2(r, right, y + 586, rw, h - 586)
+      clue2(r, right, y + 586, rw, h - 586, true)
     );
   }
   const kinds = cutNodes(i).map((node) => node.dataset.kind);
@@ -992,7 +1010,7 @@ function landscapeComic(i, W, H) {
     return (
       s +
       pane([right - 3, y - 3, rw + 6, 510], 'pair', lines.replace(/ data-box="[^"]+"/g, '')) +
-      clue2(r, right, y + 520, rw, h - 520)
+      clue2(r, right, y + 520, rw, h - 520, true)
     );
   }
   if (detail.length) {
@@ -1011,10 +1029,14 @@ function landscapeComic(i, W, H) {
     });
   } else if (!lead) s += say2(r, 'a', 32, y + imageH + gap, w, 270);
   const rest = kinds.filter((k) => k === 'b' || k === 'clue' || (k === 'a' && detail.length));
-  const cell = (h + gap) / rest.length - gap;
+  const bonus = geometry && rest.length === 3 ? 72 : 0;
+  const cell = (h + gap - bonus) / rest.length - gap;
   rest.forEach((kind, k) => {
-    const top = y + k * (cell + gap);
-    s += kind === 'clue' ? clue2(r, right, top, rw, cell) : say2(r, kind, right, top, rw, cell, kind === 'b');
+    const top = y + k * (cell + gap) + (k > rest.indexOf('clue') ? bonus : 0);
+    s +=
+      kind === 'clue'
+        ? clue2(r, right, top, rw, cell + bonus, true)
+        : say2(r, kind, right, top, rw, cell, kind === 'b');
   });
   return s;
 }

@@ -25,13 +25,15 @@ const levels5 = ['기초', '기본', '도전'];
 const missionKeys = () => guides.flatMap((g, i) => levels5.map((_, l) => keyOf(i + 1, l)));
 const fullAdventure = () => missionKeys().every((k) => won.has(k));
 function savedWork(c, l) {
-  const d = getStudy('draft/' + keyOf(c, l));
+  const k = keyOf(c, l),
+    d = getStudy('draft/' + k);
+  if (won.has(k) && !d?.retry) return null;
   return d && d.c === c && d.l === l && Array.isArray(d.events) ? d : null;
 }
 function drafts() {
   return guides
     .flatMap((_, i) => levels5.map((_, l) => savedWork(i + 1, l)))
-    .filter(Boolean)
+    .filter((d) => d && !won.has(keyOf(d.c, d.l)))
     .sort((a, b) => b.time - a.time);
 }
 function readingPlace() {
@@ -61,7 +63,7 @@ function closeTask() {
   $('lab').close();
   if (!dest || !Number.isInteger(dest.pos) || dest.pos < 0 || dest.pos > 247) return;
   jump(dest.pos, false);
-  if (mode2 === 'scroll') fit2(dest.anchor);
+  if (dest.mode === mode2) fit2(dest.anchor);
   if (!dest.anchor && dest.mode === mode2 && dest.width === innerWidth && dest.height === innerHeight)
     $('tray').scrollTo(+dest.x || 0, +dest.y || 0);
   remember();
@@ -109,6 +111,7 @@ function conceptBook() {
 }
 function studyShelf() {
   const work = drafts();
+  const finished = missionKeys().filter((k) => won.has(k));
   return (
     '<div class="studyList">' +
     (fullAdventure() ? '<button id="showEnding" class="action">✦ 미션 결과와 완주 인증서</button>' : '') +
@@ -128,6 +131,27 @@ function studyShelf() {
           .join('') +
         '</div>'
       : '') +
+    (finished.length
+      ? '<details class="retryList"><summary>완료한 미션 · 다시 도전 (' +
+        finished.length +
+        ')</summary><div class="savedMissions">' +
+        finished
+          .map((k) => {
+            const [c, l] = k.split('-').map(Number);
+            return (
+              '<button data-retry="' +
+              k +
+              '">B' +
+              c +
+              ' ' +
+              levels5[l] +
+              (savedWork(c, l) ? ' 재도전 계속' : ' 다시 도전') +
+              '</button>'
+            );
+          })
+          .join('') +
+        '</div></details>'
+      : '') +
     '</div>'
   );
 }
@@ -141,8 +165,8 @@ function retryConcept(key) {
 function reviewShelf(el) {
   const t = el?.dataset;
   if (!t) return false;
-  if (t.continue) {
-    const [c, l] = t.continue.split('-').map(Number);
+  if (t.continue || t.retry) {
+    const [c, l] = (t.continue || t.retry).split('-').map(Number);
     openQuest(c, l);
   } else if (t.retryCard) retryConcept(t.retryCard);
   else if (el.id === 'showEnding') journey();

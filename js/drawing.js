@@ -312,13 +312,54 @@ function diagram(cmd, X, Y, W, H) {
     ])
       b += circle(x, 21, 10, r ? INK : iv, INK, 4) + tx(t, x, 58, 29);
   }
-  if (key === 'grid') {
+  if (key === 'axis') {
+    const pts = {
+      1: [[-3, 0]],
+      2: [
+        [-2, -2],
+        [2, -4],
+      ],
+      3: [[-4, -4]],
+      4: [[-3, -1]],
+      5: [
+        [-2, 0],
+        [2, -1],
+      ],
+      6: [[-4, 2]],
+    }[m];
+    const dx = m === 2 ? 3 : 5,
+      dy = m === 2 ? 5 : [3, 6].includes(m) ? 4 : 2;
+    w = 40 * dx + 16;
+    h = 40 * dy + 16;
+    const x = w / 2,
+      y = h / 2;
+    for (let i = 8; i < w; i += 20) b += line(i, 8, i, h - 8, '#b7b0c9', 1);
+    for (let j = 8; j < h; j += 20) b += line(8, j, w - 8, j, '#b7b0c9', 1);
+    if (m === 1 || m === 5) b += dash(x, 2, x, h - 2);
+    else if (m === 2) b += dash(2, y, w - 2, y);
+    else {
+      if (m === 3) b += rect(x - 80, y - 80, 160, 160, '#b7edff88', 0, INK, 3);
+      b += pt(x, y, PINK);
+    }
+    for (const [u, v] of pts) b += pt(x + 20 * u, y + 20 * v, teal);
+  }
+  if (key === 'grid' || key === 'area') {
     w = 30 * m;
     h = 30 * n;
     for (let y = 0; y < n; y++)
       for (let x = 0; x < m; x++)
-        b += rect(30 * x, 30 * y, 30, 30, x < j ? (y < k ? teal : pale) : iv, 0, INK, 2.4);
-    if (n === 1) b += dash(w - 30, 30, w, 0, red);
+        b += rect(
+          30 * x,
+          30 * y,
+          30,
+          30,
+          x < j ? (y < k ? (key === 'area' ? pale : teal) : key === 'grid' ? pale : iv) : iv,
+          0,
+          INK,
+          2.4,
+        );
+    if (key === 'grid' && n === 1) b += dash(w - 30, 30, w, 0, red);
+    if (key === 'area' && (j < m || k < n)) b += rect(0, 0, 30 * j, 30 * k, 'none', 0, SEA, 5);
   }
   if (key === 'shape') {
     w = 245;
@@ -476,9 +517,9 @@ function diagram(cmd, X, Y, W, H) {
   }
   if (key === 'mean') {
     w = 322;
-    h = 120;
+    h = 143;
     for (let i = 0; i < 4; i++) {
-      b += rect(4 + 80 * i, 0, 72, 94, iv, 5, INK, 3) + tx(a[i], 40 + i * 80, 111, 24);
+      b += rect(4 + 80 * i, 0, 72, 94, iv, 5, INK, 3) + tx(a[i], 40 + i * 80, 121, 38);
       for (let t = 0; t < a[i]; t++) b += rect(9 + 80 * i, 80 - t * 11, 62, 9, i % 2 ? teal : gold, 2);
     }
   }

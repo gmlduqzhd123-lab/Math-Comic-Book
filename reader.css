@@ -510,14 +510,14 @@ dialog button[aria-pressed='true'] {
   }
   #seek {
     position: absolute;
-    top: -12px;
+    top: 0;
     left: 0;
     width: 100%;
     height: 20px;
   }
   footer {
     position: relative;
-    padding-top: 10px;
+    padding-top: 21px;
   }
   #mark {
     min-width: 48px;
@@ -569,7 +569,12 @@ dialog button[aria-pressed='true'] {
   }
 }
 @media (max-width: 360px) {
-  #zoom,
+  #zoom {
+    min-width: 38px;
+    width: 40px;
+    padding-inline: 0;
+    font-size: 12px;
+  }
   #wide {
     display: none;
   }
@@ -2316,7 +2321,10 @@ body.studentPage {
   border-radius: 28px;
   font-weight: normal;
 }
-.scriptBreak summary {
+.scriptBreak {
+  white-space: normal;
+  line-height: 1.55;
+  word-break: keep-all;
   padding: 16px 12px;
   background: #ffe7a3;
   border-radius: 12px;
@@ -2505,5 +2513,309 @@ body.fullView:not(.toolsOpen) > :is(header, #rail, footer),
 @media (prefers-reduced-motion: reduce) {
   #fullDock {
     transition: none;
+  }
+}
+/* 독서와 수업 중의 이동 */
+#tray {
+  overflow-anchor: none;
+}
+#seekNote {
+  position: fixed;
+  bottom: max(66px, calc(env(safe-area-inset-bottom) + 58px));
+  left: 50%;
+  z-index: 6;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94vw;
+  background: #21183df5;
+  border: 1px solid #fff7;
+  border-radius: 18px;
+  color: var(--gold);
+  padding: 10px 19px;
+  font: 18px/1.25 Jua;
+  text-align: center;
+  pointer-events: none;
+}
+.classmode :is(#fullPrev, #back)::after,
+.classmode :is(#fullNext, #forward)::before {
+  content: attr(data-unit);
+  font: 15px Jua;
+}
+.classmode #resetAnswers {
+  color: #ffde6b;
+}
+.classmode #resetAnswers:hover {
+  color: var(--ink);
+}
+#book .sceneHolder.model {
+  display: block;
+  background: #fff;
+  border: 2px solid #e5dbf1;
+  border-radius: 14px;
+  min-width: 0;
+  overflow: hidden;
+}
+#book .model .boardPic svg {
+  margin: auto;
+  max-height: 40dvh;
+}
+.fullView:not(.toolsOpen) #book .model .boardPic svg {
+  max-height: 59dvh;
+}
+#book .model .boardPic {
+  padding: 0.25em 0;
+}
+#book .model .boardPic svg text {
+  font-family: Jua;
+}
+.retryList {
+  margin: 14px 0;
+}
+.retryList summary {
+  cursor: pointer;
+  padding: 9px 0;
+  color: #563399;
+}
+#book [data-hide-answer] {
+  cursor: pointer;
+}
+#book [data-hide-answer]:focus-visible {
+  outline: 3px solid #b53356;
+}
+#book .stripPage button[data-hide-answer] {
+  display: flex;
+  margin: 10px auto;
+  background: #ffedb8;
+  color: var(--ink);
+  font: 17px Jua;
+}
+/* 한 컷은 원본 비율을 보존하고 세로 기기에서는 대사를 아래에 배치한다. */
+#focus {
+  overflow: auto;
+}
+#focus header,
+#cutTools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: clamp(4px, 2vw, 20px);
+  flex-wrap: wrap;
+}
+#focus header {
+  padding: max(4px, env(safe-area-inset-top)) 5px 4px;
+  background: #21183a;
+}
+#cutTools {
+  padding: 5px 4px max(5px, env(safe-area-inset-bottom));
+  background: #21183a;
+}
+#focus button {
+  min-height: 40px;
+  padding: 6px 11px;
+  font: 17px Jua;
+}
+#cutTools button {
+  border-radius: 18px;
+  background: #443365;
+  color: white;
+}
+#cutTools button:hover,
+#cutTools button[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--ink);
+}
+#focus #cutPos {
+  color: #ffe078;
+  font: 18px Jua;
+}
+#focus #frame {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  min-height: 0;
+  gap: 8px;
+  background: #21183a;
+  overscroll-behavior: contain;
+}
+#focus #frame > svg {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.fullView #focus,
+#focus:has(.stacked) {
+  height: 100dvh;
+  max-height: 100dvh;
+}
+.fullView #focus #frame {
+  flex: 1;
+  padding: 0;
+}
+.fullView #focus #frame > svg {
+  max-height: 100%;
+}
+#focus #frame.stacked {
+  flex: 1;
+  padding: 0 6px;
+  background: #21183a;
+}
+#focus #frame.stacked > svg.cutOrigin {
+  flex: none;
+  height: auto;
+  max-height: min(50dvh, 98vw);
+  margin: 0;
+}
+.cutSpeech {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff9ed;
+  color: var(--ink);
+  border-radius: 10px;
+}
+.cutActor {
+  flex: 1 0 min(32vw, 17dvh);
+  display: grid;
+  place-items: center;
+  position: relative;
+  background:
+    radial-gradient(circle, #ffffff42 1px, transparent 1.5px) 0 0/7px 7px,
+    linear-gradient(#896ac9, #38255c);
+}
+#focus #frame .cutActor svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
+.cutBubble {
+  position: relative;
+  font: clamp(21px, min(6.6vw, 3.35dvh), 34px)/1.35 Jua;
+  padding: 17px 20px 20px;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.cutBubble::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 12px);
+  top: -16px;
+  border: solid transparent;
+  border-width: 0 12px 16px;
+  border-bottom-color: #fff9ed;
+}
+.cutBubble b {
+  display: block;
+  color: #723399;
+  margin: 0 0 4px;
+  font: 0.8em Jua;
+}
+#focus #sub {
+  overflow: auto;
+  flex: none;
+  max-height: 24dvh;
+  padding: 6px 14px;
+}
+.thinkCard {
+  display: grid;
+  text-align: center;
+  justify-items: center;
+  gap: 0.8em;
+  margin: auto;
+  width: min(96%, 700px);
+  background: #fff4cb;
+  color: var(--ink);
+  padding: clamp(16px, 5vmin, 42px);
+  border-radius: 18px;
+  font: clamp(20px, 4vmin, 32px)/1.4 Jua;
+  word-break: keep-all;
+}
+.thinkCard b {
+  color: #774883;
+  font: 0.78em Jua;
+}
+.stacked .thinkCard {
+  width: 100%;
+  gap: 8px;
+  padding: 14px;
+  font-size: 20px;
+}
+.cutSpeech + .thinkCard {
+  border-radius: 10px;
+}
+#focus #revealCut {
+  border-radius: 24px;
+  padding: 12px 24px;
+  background: #412774;
+  color: white;
+  font: 20px Jua;
+}
+@media (max-width: 610px) {
+  #focus {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  #focus #frame {
+    flex: 1;
+  }
+  #focus button {
+    padding: 5px 8px;
+    font-size: 15px;
+  }
+  #focus #cutPos {
+    font-size: 16px;
+  }
+  #focus header {
+    justify-content: space-between;
+    gap: 2px;
+  }
+  #cutTools {
+    gap: 4px;
+  }
+  #book .model .boardPic svg {
+    max-height: 29dvh;
+  }
+  .classmode #fullDock button {
+    min-width: 35px;
+    padding-inline: 6px;
+    gap: 2px;
+  }
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  #focus #frame.stacked > svg.cutOrigin {
+    max-height: 43dvh;
+  }
+  .cutActor {
+    flex-basis: 22vw;
+  }
+  .cutBubble {
+    padding: 10px 12px;
+    font-size: 20px;
+  }
+}
+@media (max-height: 520px) {
+  #focus header,
+  #cutTools {
+    padding-block: 2px;
+  }
+  #focus button {
+    min-height: 34px;
+    font-size: 15px;
+  }
+  #focus #sub {
+    max-height: 20dvh;
+  }
+  #focus #frame > svg {
+    max-height: calc(100dvh - 82px);
+  }
+  .thinkCard {
+    gap: 8px;
+    padding: 12px;
   }
 }

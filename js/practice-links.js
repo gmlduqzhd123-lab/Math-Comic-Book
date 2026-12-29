@@ -85,7 +85,8 @@ function readDraft() {
       Number.isInteger(d.c) &&
       Number.isInteger(d.l) &&
       links4[d.c - 1]?.[d.l] &&
-      Array.isArray(d.events)
+      Array.isArray(d.events) &&
+      (!won.has(keyOf(d.c, d.l)) || d.retry)
     )
       draft = savedWork(d.c,d.l) || d;
   } catch {}
@@ -99,10 +100,11 @@ function rememberDraft(data) {
   displayDraft();
 }
 function displayDraft() {
-  const visible = !!draft && !teacher && !questionMode;
+  const visible = !!draft && (!won.has(keyOf(draft.c,draft.l)) || draft.retry) && !teacher && !questionMode;
   document.body.classList.toggle('hasDraft', visible);
   $('backMission').hidden = !visible;
   if (visible) {
+    $('resumeQuest').textContent = draft.retry ? '↩ 재도전 계속' : '↩ 풀던 미션으로';
     const span = links4[draft.c - 1][draft.l];
     $('draftLabel').textContent =
       'B' + draft.c + ' ' + ['기초', '기본', '도전'][draft.l] + ' · ' + rangeName(span);

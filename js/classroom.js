@@ -3,23 +3,64 @@ let returnPlace = null,
   ink = [],
   inkTool = 'off',
   inkObserver;
-function resetInk() {
+// 같은 쪽을 쓰는 차시도 있어 쪽번호와 차시 코드를 구분한다. 학생 링크와 공유하지 않는다.
+const boards = new Map();
+const lessonIndex = () => book.lessons.findIndex((l) => l.id === lessonId);
+const boardKey = () => lessonId || 'p' + (pos - 3);
+const boardSlot = 'math-comic-board-6/';
+function saveBoard() {
+  if (!teacher || questionMode) return;
+  const key = boardKey();
+  const data = { phase, layers: inkLayers };
+  boards.set(key, data);
+  try {
+    // points는 창 크기에 따라 매번 달라지므로 상대 좌표만 기록한다.
+    sessionStorage.setItem(
+      boardSlot + key,
+      JSON.stringify(data, (k, v) => (k === 'points' ? undefined : v)),
+    );
+  } catch {
+    // 저장소 사용이 제한되어도 열어 둔 수업 안에서는 보존한다.
+  }
+}
+function restoreBoard() {
   inkObserver?.disconnect();
-  inkLayers = [[], [], []];
-  stageInk(0);
+  const key = boardKey();
+  let data = boards.get(key);
+  if (!data) {
+    try {
+      data = JSON.parse(sessionStorage.getItem(boardSlot + key));
+    } catch {}
+  }
+  phase = [0, 1, 2].includes(data?.phase) ? data.phase : 0;
+  inkLayers = data?.layers?.length === 3 && data.layers.every(Array.isArray) ? data.layers : [[], [], []];
+  covered = phase !== 2;
+  stageInk(phase);
   inkTool = 'off';
 }
+function resetClassAnswers() {
+  for (const state of boards.values()) state.phase = 0;
+  try {
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const k = sessionStorage.key(i);
+      if (!k?.startsWith(boardSlot)) continue;
+      const state = JSON.parse(sessionStorage.getItem(k));
+      if (state.phase) sessionStorage.setItem(k, JSON.stringify({ ...state, phase: 0 }));
+    }
+  } catch {}
+  seenSolutions.clear();
+  changePhase(0);
+  tell('모든 차시와 본문 풀이를 다시 가렸어요.');
+}
+window.addEventListener('pagehide', saveBoard);
 function toggleClass() {
   stopVoice();
   clearInterval(tick);
   until = 0;
-  phase = 0;
-  lessonId = '';
-  resetInk();
   $('tip').hidden = true;
   if (!teacher) {
     const anchor = capturePlace();
-    if (anchor) lastAnchor = anchor;
+    if (anchor?.id) lastAnchor = anchor;
     returnPlace = { pos, style, mode2, scale, anchor, x: $('tray').scrollLeft, y: $('tray').scrollTop };
     remember();
     showMenus(true, false);
@@ -28,15 +69,16 @@ function toggleClass() {
     scale = 1;
     mode2 = 'page';
     pos = bodyPage(pos) ? pos : curG().n + 3;
+    restoreBoard();
     refresh();
   } else {
+    saveBoard();
+    inkObserver?.disconnect();
+    lessonId = '';
+    phase = 0;
     teacher = covered = false;
     ({ pos, style, mode2, scale } = returnPlace);
     refresh(0, returnPlace.anchor);
-    if (scale > 1) {
-      $('tray').scrollLeft = returnPlace.x;
-      if (!returnPlace.anchor) $('tray').scrollTop = returnPlace.y;
-    }
     returnPlace = null;
   }
 }
@@ -46,8 +88,12 @@ function freeScene() {
 }
 function teacherTools() {
   const free = freeScene();
-  $('back').ariaLabel = '이전 단원 추천 문제';
-  $('forward').ariaLabel = '다음 단원 추천 문제';
+  const unit = lessonId ? '차시' : '단원 추천 문제';
+  $('back').title = $('back').ariaLabel = '이전 ' + unit;
+  $('forward').title = $('forward').ariaLabel = '다음 ' + unit;
+  for (const id of ['back', 'forward', 'fullPrev', 'fullNext']) {
+    $(id).dataset.unit = lessonId ? '차시' : '단원';
+  }
   const go = guides
     .map(
       (g, j) =>
@@ -74,13 +120,15 @@ function teacherTools() {
     btn('goHint', free ? '대사' : '힌트', phase === 1) +
     btn('goAnswer', free ? '단서' : '정답', phase === 2) +
     btn('watch', '1분') +
-    btn('share', '학생 QR');
+    btn('share', '학생 QR') +
+    btn('resetAnswers', '모두 가리기');
   $('pickScene').onchange = (e) => jump(guides[+e.target.value - 1].n + 3, false);
   listen('fromHere', () => jump(bodyPage(returnPlace.pos) ? returnPlace.pos : guides[0].n + 3, false));
   listen('featured', () => jump(curG().n + 3, false));
   listen('lessons', lessonList);
   listen('watch', timer);
   listen('share', sharePage);
+  listen('resetAnswers', resetClassAnswers);
   ['hideAll', 'goHint', 'goAnswer'].forEach((id, i) => listen(id, () => changePhase(i)));
   clockText();
 }
@@ -215,21 +263,16 @@ function classPage() {
         answer: l.expected,
         hint: l.strategy,
         talk: l.prompt,
-        visual:
-          {
-            'M5-16-11': '@shape:obt',
-            'M5-16-12': '@shape:diamond',
-            'M5-16-13': '@shape:trap',
-            'M5-16-14': '@shape:split',
-            'M5-16-08': '@shape:para',
-            'M5-25-09': '@net:bad',
-          }[l.id] || '',
+        visual: phase === 2 && l.solutionVisual ? l.solutionVisual : l.visual,
       }
     : r.n === g.n
       ? g
       : current;
   const general = v === current && r.n !== 95;
-  const figure = v.visual && svgWrap(studyVisual(v.visual, 540, 195), 0, 0, 540, 195);
+  const large = l && /^@(area|axis|grid|net|box|shape):/.test(v.visual);
+  const height = large ? 323 : 195;
+  const figure = v.visual && svgWrap(studyVisual(v.visual, 540, height), 0, 0, 540, height);
+  const caption = phase === 2 && l?.solutionVisual ? '풀이 그림' : l?.alt;
   const title = 'B' + r.ch + '　' + u.math + '　·　' + r.n + '쪽';
   const step = ['생각해 봐요', general ? '첫 번째 대사' : '힌트', general ? '이야기 속 단서' : '풀이와 정답'][
     phase
@@ -259,9 +302,17 @@ function classPage() {
     '</strong><span>' +
     esc(sub) +
     '</span></div>' +
-    '<div class="boardGrid"><div class="sceneHolder">' +
-    svgWrap(scene, 0, 0, 740, 375) +
-    (figure ? '<div class="boardPic">' + figure + '</div>' : '') +
+    '<div class="boardGrid"><div class="sceneHolder' +
+    (figure && l ? ' model' : '') +
+    '">' +
+    (figure && l ? '' : svgWrap(scene, 0, 0, 740, 375)) +
+    (figure
+      ? '<div class="boardPic"' +
+        (caption ? ' role="img" aria-label="' + esc(caption) + '"' : '') +
+        '>' +
+        figure +
+        '</div>'
+      : '') +
     '</div><div class="boardText"><h2>' +
     richText(v.question) +
     '</h2><div class="phase phase' +
@@ -419,14 +470,19 @@ function bindInk() {
     canvas.onpointercancel =
     canvas.onlostpointercapture =
       () => {
+        if (open) saveBoard();
         open = null;
       };
   listen('undoInk', () => {
     ink.pop();
     paint();
+    saveBoard();
   });
   listen('clearInk', () => {
+    if (!ink.length || !confirm('지금 보이는 단계의 판서를 모두 지울까요? 다른 차시와 단계의 판서는 남아요.'))
+      return;
     ink.length = 0;
     paint();
+    saveBoard();
   });
 }

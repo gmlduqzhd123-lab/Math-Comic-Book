@@ -44,7 +44,7 @@ function selectPage(i) {
   if (pos !== i) stopVoice();
   pos = i;
   if ($('book').classList.contains('river')) ids = [pos];
-  storeItem('read', i);
+  countReading();
   syncPosition();
   remember();
 }
@@ -173,10 +173,58 @@ function river() {
     ' 미션 풀기</button></div>'
   );
 }
+// 책 보기에서는 펼침의 왼쪽 위가 아니라 화면 중심에 있던 쪽과 컷을 추적한다.
+let pageAnchor = null;
+function bookPoint() {
+  const tray = $('tray'),
+    box = tray.getBoundingClientRect();
+  if (teacher || !box.width || !box.height) return null;
+  const leaves = [...$('book').querySelectorAll(':scope > svg')];
+  const x = box.left + tray.clientWidth / 2,
+    y = box.top + tray.clientHeight / 2;
+  const contains = (el) => {
+    const b = el.getBoundingClientRect();
+    return x >= b.left && x < b.right && y >= b.top && y < b.bottom;
+  };
+  const leaf =
+    (scale === 1 && leaves.length > 1 ? leaves[ids.indexOf(pos)] : leaves.find(contains)) || leaves[0];
+  if (!leaf) return null;
+  const cells = [...leaf.querySelectorAll('[data-box]')];
+  const index = scale > 1 ? cells.findIndex(contains) : -1;
+  const relative = (el) => {
+    const b = el.getBoundingClientRect();
+    return [clamp((x - b.left) / b.width, 0, 1), clamp((y - b.top) / b.height, 0, 1)];
+  };
+  return {
+    page: ids[leaves.indexOf(leaf)],
+    index,
+    right: tray.scrollLeft > 0 && tray.scrollWidth - tray.clientWidth - tray.scrollLeft <= 2,
+    bottom: tray.scrollTop > 0 && tray.scrollHeight - tray.clientHeight - tray.scrollTop <= 2,
+    uv: scale === 1 && leaves.length > 1 ? [0.5, 0.5] : relative(leaf),
+    local: index >= 0 ? relative(cells[index]) : null,
+  };
+}
+function alignBook(point) {
+  const tray = $('tray');
+  const leaf = $('book').querySelectorAll(':scope > svg')[ids.indexOf(point?.page)];
+  if (leaf && (scale > 1 || fitsWidth())) {
+    const cell = leaf.querySelectorAll('[data-box]')[point.index];
+    const [u, v] = cell ? point.local : point.uv;
+    const b = (cell || leaf).getBoundingClientRect(),
+      t = tray.getBoundingClientRect();
+    tray.scrollBy(
+      b.left + b.width * u - t.left - tray.clientWidth / 2,
+      b.top + b.height * v - t.top - tray.clientHeight / 2,
+    );
+    if (point.right) tray.scrollLeft = tray.scrollWidth;
+    if (point.bottom) tray.scrollTop = tray.scrollHeight;
+  }
+  pageAnchor = !teacher && (scale > 1 || fitsWidth()) ? bookPoint() : null;
+}
 function capturePlace() {
   const tray = $('tray'),
     book = $('book');
-  if (!book.classList.contains('river')) return null;
+  if (!book.classList.contains('river')) return bookPoint();
   const top = tray.getBoundingClientRect().top + 18;
   const a =
     [...book.querySelectorAll('[data-anchor]')].find((e) => e.getBoundingClientRect().bottom > top) ||
@@ -185,11 +233,13 @@ function capturePlace() {
   const r = a.getBoundingClientRect();
   return {
     id: a.dataset.anchor,
+    center: (tray.scrollLeft + tray.clientWidth / 2) / Math.max(1, tray.scrollWidth),
     fraction: Math.max(-0.3, Math.min(1, (top - r.top) / Math.max(r.height, 1))),
   };
 }
 function fit2(anchor = null) {
-  if (mode2 !== 'scroll' || teacher || !bodyPage(pos)) return;
+  if (teacher) return;
+  if (mode2 !== 'scroll' || !bodyPage(pos)) return alignBook(anchor);
   const b = $('book'),
     tray = $('tray');
   b.style.height = 'auto';
@@ -207,6 +257,8 @@ function fit2(anchor = null) {
     b.querySelector('[data-sheet="' + pos + '"]');
   if (!el) return;
   holdingPlace = true;
+  if (good && Number.isFinite(anchor.center))
+    tray.scrollLeft = anchor.center * tray.scrollWidth - tray.clientWidth / 2;
   let r = el.getBoundingClientRect();
   tray.scrollTop += r.top - tray.getBoundingClientRect().top + (good ? anchor.fraction * r.height - 18 : 0);
   readingY = tray.scrollTop;
@@ -225,6 +277,10 @@ function showMenus(show, preserve = true) {
   if (point) fit2(point);
 }
 function watchRiver() {
+  if (!questionMode && !resizeBusy && !teacher && mode2 === 'page' && (scale > 1 || fitsWidth())) {
+    pageAnchor = bookPoint();
+    return;
+  }
   if (
     questionMode ||
     teacher ||
@@ -254,16 +310,18 @@ function watchRiver() {
   }
 }
 function updateLayout() {
-  const anchor = lastAnchor;
+  const anchor = mode2 === 'page' ? pageAnchor : lastAnchor;
   resizeBusy = true;
   clearTimeout(resize);
   resize = setTimeout(() => {
     resizeBusy = false;
     if (questionMode || !document.body.dataset.ready) return;
-    if (!teacher && !modeChoice && phoneLayout()) mode2 = 'scroll';
+    if (!teacher && !modeChoice && phoneLayout() && scale === 1) mode2 = 'scroll';
+    if (!teacher && scale > 1 && bodyPage(anchor?.page) && ids.includes(anchor.page)) pos = anchor.page;
     if (!phoneLayout()) showMenus(true, false);
     if (!teacher && mode2 === 'scroll' && $('book').classList.contains('river')) fit2(anchor);
     else refresh(0, anchor);
+    if ($('focus').open) renderCut();
   }, 110);
 }
 function advanceHint() {
@@ -291,11 +349,34 @@ function pauseForThought() {
   Array.from(root.children).forEach((sheet, index) => {
     const id = flow ? Number(sheet.dataset.sheet) : ids[index],
       r = pages[id - 4];
-    if (!r?.pause || seenSolutions.has(r.n)) return;
+    if (!r?.pause || sheet.querySelector('[data-think], [data-hide-answer]')) return;
     const clue = sheet.querySelector(flow ? '.kind-clue' : '[data-kind=clue]');
     const answer = sheet.querySelector(flow ? '.kind-b' : '[data-kind=b]');
     if (!clue || !answer) return;
     const n = r.n;
+    if (seenSolutions.has(n)) {
+      if (flow) {
+        const btn = document.createElement('button');
+        btn.dataset.hideAnswer = n;
+        btn.textContent = '풀이 다시 가리기';
+        clue.before(btn);
+      } else {
+        // 책 가장자리의 쪽번호나 식을 가리지 않도록 빈 하단 여백에 둔다.
+        const { width, height } = sheet.viewBox.baseVal;
+        const x = width * 0.18,
+          y = height - 30;
+        sheet.insertAdjacentHTML(
+          'beforeend',
+          '<g role="button" tabindex="0" aria-label="풀이 다시 가리기" data-hide-answer="' +
+            n +
+            '">' +
+            rect(x - 131, y - 28, 262, 55, '#3c236b', 22) +
+            tx('다시 가리기', x, y, 30, '#fff', 212) +
+            '</g>',
+        );
+      }
+      return;
+    }
     sheet.setAttribute('data-thinking', n);
     for (const el of [clue, answer]) el.setAttribute('aria-hidden', 'true');
     if (flow) {
@@ -349,6 +430,22 @@ function revealSolution(n) {
     clue.setAttribute('tabindex', '-1');
     clue.focus({ preventScroll: true });
   }
+  pauseForThought();
   if (mode2 === 'scroll') lastAnchor = capturePlace();
   $('sr').textContent = n + '쪽 풀이를 펼쳤어요.';
+}
+function hideSolution(n) {
+  stopVoice();
+  seenSolutions.delete(n);
+  const trigger = $('book').querySelector('[data-hide-answer="' + n + '"]');
+  const focused = trigger && trigger === document.activeElement;
+  trigger?.remove();
+  pauseForThought();
+  const fold = $('book').querySelector('[data-think="' + n + '"]');
+  if (focused) fold?.focus({ preventScroll: true });
+  if (mode2 === 'scroll') {
+    if (fold) fold.scrollIntoView({ block: 'nearest' });
+    lastAnchor = capturePlace();
+  }
+  $('sr').textContent = n + '쪽 풀이를 다시 가렸어요.';
 }

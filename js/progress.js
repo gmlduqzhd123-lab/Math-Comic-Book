@@ -44,6 +44,17 @@ function storeItem(name, k, include = true) {
     durable = false;
   }
 }
+// 빠른 스크롤이나 쪽 넘기기로 스친 장면은 읽은 본문에서 제외한다.
+let readTimer;
+function countReading() {
+  clearTimeout(readTimer);
+  if (teacher || questionMode || document.hidden || !bodyPage(pos)) return;
+  const visible = ids.filter(bodyPage);
+  readTimer = setTimeout(() => {
+    if (teacher || questionMode || document.hidden || $('drawer').open || $('lab').open) return;
+    for (const i of visible) if (ids.includes(i)) storeItem('read', i);
+  }, 900);
+}
 function storePlace() {
   if (teacher || questionMode) return true;
   syncLink();
@@ -66,6 +77,8 @@ function storePlace() {
   return durable;
 }
 function bindProgress() {
+  document.addEventListener('visibilitychange', countReading);
+  for (const id of ['drawer', 'lab']) $(id).addEventListener('close', countReading);
   window.addEventListener('storage', (e) => {
     if ((!e.key?.startsWith(progressPrefix) && !e.key?.startsWith(studyKey)) || e.key === placeKey) return;
     try {
@@ -76,6 +89,7 @@ function bindProgress() {
     clearTimeout(syncPending);
     syncPending = setTimeout(() => {
       if (teacher || questionMode) return;
+      if (draft && won.has(keyOf(draft.c, draft.l)) && !draft.retry) rememberDraft(null);
       syncPosition();
       const count = $('rail').querySelector('small');
       if (count) count.textContent = new Set([...won].map((k) => k.split('-')[0])).size + ' / 12';
