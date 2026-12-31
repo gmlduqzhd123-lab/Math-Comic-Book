@@ -2854,3 +2854,90 @@ body.fullView:not(.toolsOpen) > :is(header, #rail, footer),
     padding: 12px;
   }
 }
+
+/* 7.0 · 수업, 수집함, 단원 저장 */
+#connection:not([hidden]) {
+  position:fixed; bottom:calc(84px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); z-index:60;
+  display:flex; align-items:center; gap:8px; width:max-content; max-width:96vw;
+  padding:8px 12px; border:1px solid #fff7; border-radius:14px; background:#211640; color:#fff;
+  font:16px/1.35 Jua; box-shadow:0 5px 20px #150f3930;
+}
+#connection button{background:#ffe06a;color:#22183d;white-space:nowrap;border-radius:9px;padding:6px 10px}
+#connection #closeNotice{background:transparent;color:white;font-size:20px}
+#packs{display:grid;gap:8px;margin:12px 0}
+#packs button,.outcome,.modelHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#packs button{text-align:left;background:#eee9fc;border:1px solid #e2daf4;padding:12px}
+#packs button.packed{opacity:1;color:#07544f;background:#d5f4e9}
+#packs small{white-space:nowrap}
+#packNote{position:sticky;bottom:0;background:#fff9ed;color:#37305b;padding:8px}
+#packNote:empty{display:none}
+#offlineShelf,#packBook{width:100%;margin:6px 0 12px;background:#332459;color:white;padding:12px 15px;border-radius:12px;font:18px Jua}
+#lab .coachBox,#lab .outcome{background:#e3f6eb;padding:12px 16px;border-radius:12px;color:#134742;margin:12px 0}
+#lab .coachBox h3{margin-top:0}
+#lab .coachBox h4{margin:12px 0 6px}
+#lab #checkValue{border:2px solid #ded3f1;border-radius:12px;padding:10px;min-width:0;width:50%;font:22px Jua}
+#lab #checkForm[hidden]{display:none}
+#classResume{background:#d2f3ed;color:#144f4b}
+#classStart{color:#98ffef}
+#focus .cutContext{margin:10px auto;padding:16px;background:#fff5dd;color:#271942;border-radius:14px;max-width:700px;font:clamp(18px,5vw,27px)/1.42 Jua;text-align:center;flex:none}
+#focus #frame.stacked{justify-content:safe center}
+#focus #frame.stacked > svg.cutOrigin:only-child{max-height:100%;width:100%}
+#focus #frame.coveredCut{flex-direction:column;justify-content:safe center;overflow:auto}
+#focus .thinkCard{flex:none}
+#focus #cutTools{flex-wrap:wrap}
+#book .modelOpen{background:#34285e;color:white;min-height:38px;display:block;margin:3px auto 8px;padding:6px 15px;border-radius:12px;font:clamp(15px,2vw,20px) Jua}
+#mathDesk{width:min(94vw,720px);height:max-content;max-height:94dvh;margin:auto;padding:clamp(12px,3vw,24px);border-radius:20px;overflow:auto;gap:12px;font:clamp(17px,2.6vw,23px)/1.4 Jua}
+#mathDesk h2,#mathDesk p{margin:0}
+#mathDesk h2{font-size:1.24em}
+#mathDesk button,#mathDesk select{border:1px solid #d2c7ec;color:#2e214f;background:#f1edff;border-radius:10px;min-height:42px;padding:8px 12px;font:18px Jua}
+#mathDesk button:hover,#mathDesk button:focus-visible{background:#443278;color:white}
+#modelKeys{display:flex;flex-wrap:wrap;gap:6px}
+#modelMessage{color:#105e58}
+#experiment{border:1px solid #e4d8f3;background:white;border-radius:14px}
+#experiment svg{display:block;width:100%;height:auto;max-height:43dvh}
+#dragPiece{touch-action:none;cursor:grab}
+@media (orientation:landscape) and (max-height:520px) {
+  body #book.board,body.fullView:not(.toolsOpen) #book.board{font-size:clamp(16px,3.9dvh,21px);line-height:1.18}
+  body .boardHead{padding:4px 10px;font-size:14px}
+  body #book.board .boardGrid{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:10px;min-height:0;align-items:center;padding:6px 10px}
+  body #book.board .sceneHolder{display:block;min-width:0}
+  body #book.board .model .boardPic svg, body #book.board .sceneHolder>svg{max-height:36dvh}
+  body.fullView:not(.toolsOpen) #book.board .model .boardPic svg{max-height:49dvh}
+  body #book.board .sceneHolder:not(.model):has(.boardPic)>svg{display:none}
+  body #book.board .boardText h2{font-size:1.07em;line-height:1.2;margin:0 0 5px}
+  body #book.board .boardText .phase{padding:6px 10px;line-height:1.18}
+  body #book.board .boardText .phase p,body #book.board .phase .coach{margin:4px 0;padding-top:3px;font-size:1em;line-height:1.18}
+  body #book.board .phase .coach{font-size:.9em}
+  body #book.board .modelOpen{margin:3px auto;padding:4px 9px;font-size:14px;min-height:31px}
+  #mathDesk{max-height:98dvh;display:none}
+  #mathDesk[open]{display:grid;grid-template-columns:45% 1fr;gap:8px;align-items:center}
+  #mathDesk .modelHead{grid-column:1/-1}
+  #mathDesk #experiment{grid-area:2/1/5/2}
+  #mathDesk button,#mathDesk select{padding:5px 8px;min-height:34px;font-size:15px}
+  #focus #frame.coveredCut{flex-direction:row;align-items:center}
+  #focus .cutContext{max-width:42%;font-size:18px}
+  #focus #frame.coveredCut .thinkCard{max-width:54%}
+}
+
+#focus .thinkArt{width:min(90%,490px);flex:none;align-self:center;overflow:hidden;border-radius:15px;background:#653cac}
+#focus .thinkArt svg{width:100%;max-height:37dvh;display:block}
+#focus #frame.coveredCut{padding:12px;gap:12px}
+#focus .thinkCard{margin:0 auto}
+@media (max-height:520px) and (orientation:landscape) {
+  #focus .thinkArt{width:40%}
+  #focus .thinkCard{font-size:clamp(16px,3.2vw,22px);gap:5px;padding:8px 12px}
+}
+
+#tip{width:max-content;max-width:92vw}
+.boardExtra summary{cursor:pointer;font-size:15px;color:#41306f;padding:3px 0}
+@media (orientation:landscape) and (max-height:400px) {
+  body.classmode:not(.fullView) #book.board .model .boardPic svg,
+  body.classmode.toolsOpen #book.board .model .boardPic svg{max-height:26dvh}
+  body.classmode:not(.fullView) #book.board .boardHead,body.classmode.toolsOpen #book.board .boardHead{padding:2px 8px;font-size:12px}
+  .classmode .boardExtra{font-size:15px}
+}
+
+#foldScale{display:flex;align-items:center;justify-content:center;gap:12px}
+#foldScale input{width:min(45vw,330px);accent-color:#5725a4}
+#focus #frame.sceneFrame{position:relative;isolation:isolate}
+#focus #frame.sceneFrame::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#201341a8,#150c33c9),var(--layer) center/cover;filter:blur(12px);opacity:.92;pointer-events:none}

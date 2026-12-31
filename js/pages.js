@@ -708,7 +708,7 @@ function cover(label = '초등 수학 5  ·  1학기 + 2학기') {
     sfx('우리 학교 지하에', 444, 137, 86, 760, 'white', -3) +
     sfx('12층이 있다고?!', 444, 246, 115, 810, YEL, -3) +
     rect(177, 1179, 534, 54, INK, 28) +
-    tx('개정판 6.0   ·   사라진 축제와 양말의 비밀', 444, 1205, 30, 'white', 480)
+    tx('개정판 7.0   ·   사라진 축제와 양말의 비밀', 444, 1205, 30, 'white', 480)
   );
 }
 function intro(kind, W = 888, H = 1260) {
@@ -853,7 +853,7 @@ function endPage(z, W = 888, H = 1260) {
             block(v, x + w * 0.564, base + (i + 0.55) * pitch, w * 0.684, pitch - 26, 32, 'white'),
         )
         .join('') +
-      tx('2022 개정 수학과 교육과정 연계  ·  창작 학습 만화  ·  개정 6.0', W / 2, H - 66, 25, 'white')
+      tx('2022 개정 수학과 교육과정 연계  ·  창작 학습 만화  ·  개정 7.0', W / 2, H - 66, 25, 'white')
     );
   }
   let start = (z - 244) * 6;
@@ -961,7 +961,7 @@ function screenJacket(W, H) {
     g(
       'translate(' + cx + ' ' + bottom + ') scale(' + z + ')',
       rect(-273, -27, 546, 54, INK, 27) +
-        tx('개정판 6.0   ·   사라진 축제와 양말의 비밀', 0, 0, 30, 'white', 496) +
+        tx('개정판 7.0   ·   사라진 축제와 양말의 비밀', 0, 0, 30, 'white', 496) +
         '<g class="go" role="button" tabindex="0" aria-label="책 펼치기" data-go="1">' +
         rect(-148, 51, 296, 108, YEL, 54, INK, 6) +
         tx('책 펼치기　›', 0, 105, 42, INK, 246) +

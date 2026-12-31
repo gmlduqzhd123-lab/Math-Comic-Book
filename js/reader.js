@@ -220,6 +220,7 @@ listen('wide', () => {
   if (phoneLayout()) return tell('큰 화면에서는 두 쪽을 함께 볼 수 있어요.');
   if (teacher) return tell('수업 모드에서는 한 쪽씩 보여요.');
   style = double() ? 'single' : 'double';
+  saveFlowSpot();
   modeChoice = mode2 = 'page';
   refresh();
 });
@@ -458,6 +459,7 @@ function panel(tab = 0, ch = pages[pos - 4]?.ch || 1) {
     .join('');
   if (tab === 0) {
     html =
+      '<button id="offlineShelf" class="action">↓ 오프라인 책장 · 단원 저장</button>' +
       row(0, '우리 학교 지하에 12층이 있다고?!', '표지') +
       row(2, '우리 반 구조대', '등장인물') +
       row(3, '사물함 안쪽에서 온 쪽지', '프롤로그');
@@ -517,7 +519,7 @@ function panel(tab = 0, ch = pages[pos - 4]?.ch || 1) {
     html = ids.map(script).join('');
   } else
     html =
-      '<h3>웹툰 읽기</h3><p>휴대폰에서는 본문을 위아래로 이어 읽어요. 위로 조금 돌아가거나 메뉴를 누르면 독서 도구가 다시 보여요. 책 보기에서는 화살표나 좌우 쓸기로 넘겨요. 본문 쪽수를 입력하면 그 장면으로 이동해요. 주소창에서 본문 링크를 복사해 친구에게 보내면 같은 쪽을 펼칠 수 있어요. 두 쪽 화면에서는 책갈피를 꽂을 쪽을 먼저 눌러요.</p><h3>수업 모드</h3><p>읽고 있는 장면에서 수업을 시작합니다. 추천 문제 또는 차시 목록에서 136개 차시 중 하나를 고르고 힌트와 정답을 차례로 열어 보세요. 펜을 다시 누르면 판서가 끝납니다. 학생 QR은 기본으로 문제만 공유합니다. 차시를 고른 뒤 화살표를 누르면 순서대로 이동해요. 차시와 단계별 판서는 이 탭에 보관합니다. 새 모둠은 모두 가리기로 시작하세요. 힌트나 정답을 공개하려면 해당 단계로 바꾸고 그 단계의 QR을 다시 보여 주세요. 본문 공유는 풀이가 있는 독서 화면을 엽니다. 1분을 누르면 시간을 재고 다시 누르면 멈춥니다. 수업 종료를 누르면 읽던 곳으로 돌아옵니다.</p><h3>미션과 컷 보기</h3><p>세로 보기에서는 한 층을 이어 읽습니다. 글자를 눌러 대사 크기를 조절하세요. 휴대폰 책 보기는 화면 폭에 맞춰 열립니다. 한 컷을 누른 뒤 이전·다음 컷으로 이동할 수 있어요. 그림과 수식을 누르면 크게 열립니다. 한 컷은 읽던 컷을 기억해요. 처음부터 보려면 첫 컷을 눌러요. 생각 문제는 풀이 보기를 눌러야 답이 나와요. 층별 미션에서 기초·기본·도전을 고르고 그림과 풀이를 필요할 때 여세요. 기본 미션에서는 방법과 숫자를 모두 맞혀야 해요. 숨은 별은 수집함에서 찾습니다. 듣기에는 기기의 한국어 음성이 필요합니다.</p><h3>화면과 단축키</h3><p>← → 쪽 넘기기　B 책갈피　T 목차　F 전체 화면　+ − 확대와 축소　0 화면 맞춤　Home 표지　End 뒤표지</p><p>전체 화면에서는 아래쪽에 마우스를 가져가거나 짧은 막대를 눌러요. 쪽을 넘기거나 도구를 열고 전체 화면을 끝낼 수 있어요. 도구를 닫을 때는 숨기기를 눌러요.</p><p>확대하면 손가락이나 스크롤로 이동해요. 시스템에서 동작 줄이기를 켜면 넘김 효과가 사라져요.</p><h3>이 책에 대하여</h3><p>초등 수학 5학년 창작 만화. 본문 240쪽과 앞뒤 8쪽. 이야기 속 수학을 중심으로 읽고, 실제 도형이나 개수는 단서 칸에서 확인하세요.</p><p>글꼴은 배달의민족 주아체와 Black Han Sans를 사용했어요. 삽화는 생성형 AI로 이 책을 위해 제작했습니다. 읽던 쪽과 책갈피는 현재 브라우저에만 저장되며 파일 이동이나 설정에 따라 유지되지 않을 수 있어요.</p>';
+      '<h3>웹툰 읽기</h3><p>휴대폰에서는 본문을 위아래로 이어 읽어요. 위로 조금 돌아가거나 메뉴를 누르면 독서 도구가 다시 보여요. 책 보기에서는 화살표나 좌우 쓸기로 넘겨요. 본문 쪽수를 입력하면 그 장면으로 이동해요. 주소창에서 본문 링크를 복사해 친구에게 보내면 같은 쪽을 펼칠 수 있어요. 두 쪽 화면에서는 책갈피를 꽂을 쪽을 먼저 눌러요.</p><h3>수업 모드</h3><p>읽고 있는 장면에서 수업을 시작합니다. 추천 문제 또는 차시 목록에서 136개 차시 중 하나를 고르고 힌트와 정답을 차례로 열어 보세요. 펜을 다시 누르면 판서가 끝납니다. 학생 QR은 기본으로 문제만 공유합니다. 차시를 고른 뒤 화살표를 누르면 순서대로 이동해요. 차시와 단계별 판서는 이 탭에 보관합니다. 새 수업을 누르면 이전 판서와 정답이 가려집니다. 이어서 수업을 누르면 같은 탭에 저장한 해당 장면의 이전 기록을 불러옵니다. 힌트나 정답을 공개하려면 해당 단계로 바꾸고 그 단계의 QR을 다시 보여 주세요. 본문 공유는 풀이가 있는 독서 화면을 엽니다. 1분을 누르면 시간을 재고 다시 누르면 멈춥니다. 수업 종료를 누르면 읽던 곳으로 돌아옵니다.</p><h3>미션과 컷 보기</h3><p>세로 보기에서는 한 층을 이어 읽습니다. 글자를 눌러 대사 크기를 조절하세요. 휴대폰 책 보기는 화면 폭에 맞춰 열립니다. 한 컷을 누른 뒤 이전·다음 컷으로 이동할 수 있어요. 그림과 수식을 누르면 크게 열립니다. 컷을 닫으면 읽던 위치로 돌아옵니다. 나중에 풀기를 선택한 장면은 수집함에서 다시 열 수 있어요. 목차의 오프라인 책장에서 단원별 또는 전체 그림을 저장해 두세요. 처음부터 보려면 첫 컷을 눌러요. 생각 문제는 풀이 보기를 눌러야 답이 나와요. 층별 미션에서 기초·기본·도전을 고르고 그림과 풀이를 필요할 때 여세요. 기본 미션에서는 방법과 숫자를 모두 맞혀야 해요. 숨은 별은 수집함에서 찾습니다. 듣기에는 기기의 한국어 음성이 필요합니다.</p><h3>화면과 단축키</h3><p>← → 쪽 넘기기　B 책갈피　T 목차　F 전체 화면　+ − 확대와 축소　0 화면 맞춤　Home 표지　End 뒤표지</p><p>전체 화면에서는 아래쪽에 마우스를 가져가거나 짧은 막대를 눌러요. 쪽을 넘기거나 도구를 열고 전체 화면을 끝낼 수 있어요. 도구를 닫을 때는 숨기기를 눌러요.</p><p>확대하면 손가락이나 스크롤로 이동해요. 시스템에서 동작 줄이기를 켜면 넘김 효과가 사라져요.</p><h3>이 책에 대하여</h3><p>초등 수학 5학년 창작 만화. 본문 240쪽과 앞뒤 8쪽. 이야기 속 수학을 중심으로 읽고, 실제 도형이나 개수는 단서 칸에서 확인하세요.</p><p>글꼴은 배달의민족 주아체와 Black Han Sans를 사용했어요. 삽화는 생성형 AI로 이 책을 위해 제작했습니다. 읽던 쪽과 책갈피는 현재 브라우저에만 저장되며 파일 이동이나 설정에 따라 유지되지 않을 수 있어요.</p>';
   $('panels').innerHTML = html;
   $('panels').scrollTop = 0;
   if ($('selectChapter')) $('selectChapter').onchange = (e) => panel(1, +e.target.value);
@@ -558,7 +560,7 @@ window.addEventListener('keydown', (e) => {
     e.isComposing ||
     e.target?.closest?.('input,select,textarea,[contenteditable=true]') ||
     (e.key === ' ' && (e.repeat || e.target?.closest?.('button,a,summary,[role=button]'))) ||
-    document.querySelector('.yq-back,.ysi-back') ||
+    document.querySelector('.yq-back,.ysi-back,#mathDesk[open]') ||
     $('lab').open ||
     $('focus').open ||
     e.target?.tagName === 'SELECT' ||
@@ -682,6 +684,12 @@ function studyVisual(v, w = 755, h = 219) {
   if (v.startsWith('@')) return diagram(v, w / 2, h / 2, w - 36, h - 31);
   return math(v, w / 2, h / 2, w - 35, 47);
 }
+function saveFlowSpot() {
+  if (!teacher && mode2 === 'scroll' && bodyPage(pos)) {
+    const a = capturePlace();
+    if (a?.id) setStudy('spot/' + pos, a);
+  }
+}
 function drawRail() {
   document.body.classList.toggle('classmode', teacher);
   if (teacher) return teacherTools();
@@ -702,10 +710,11 @@ function drawRail() {
     new Set([...won].map((x) => x.split('-')[0])).size +
     ' / 12</small>';
   listen('mode2', () => {
+    saveFlowSpot();
     modeChoice = mode2 = mode2 === 'page' || !bodyPage(pos) ? 'scroll' : 'page';
     if (!bodyPage(pos)) pos = 4;
     scale = 1;
-    refresh();
+    refresh(0, mode2 === 'scroll' ? getStudy('spot/' + pos) : null);
   });
   if ($('fitControl'))
     listen('fitControl', () => {
@@ -740,6 +749,9 @@ function changePhase(n) {
   covered = n !== 2;
   saveBoard();
   refresh();
+  if (n && innerHeight <= 520) requestAnimationFrame(() => {
+    if (teacher) $('book').querySelector('.phase > p')?.scrollIntoView({block:'nearest'});
+  });
 }
 function lessonList() {
   let c = chapter();
@@ -861,8 +873,12 @@ let showCaption = getStudy('showCaption') === true,
   reactionCut = false;
 function viewCut(i, k) {
   if (teacher) return;
-  const count = cutNodes(i).length;
+  const nodes = cutNodes(i);
+  const count = nodes.length;
   if (!count) return;
+  const page = pages[i - 4];
+  if (page.pause && !seenSolutions.has(page.n) && nodes[k]?.dataset.kind === 'clue')
+    k = Math.max(0, nodes.findIndex(node => node.dataset.kind === 'b'));
   stopVoice();
   frameN = i;
   cut = clamp(k, 0, count - 1);
@@ -870,6 +886,7 @@ function viewCut(i, k) {
   originalCut = reactionCut = false;
   renderCut();
   if (!$('focus').open) $('focus').showModal();
+  countReading();
 }
 function speechPanel(r, who) {
   const name = pageWord(r, r[who][0]);
@@ -910,22 +927,30 @@ function renderCut() {
   $('cutPos').textContent = r.n + '쪽 · ' + (cut + 1) + ' / ' + els.length;
   frame.classList.toggle('stacked', vertical);
   frame.classList.toggle('coveredCut', !!gate);
-  const question = vertical && !talk && role !== 'pair' && r.p !== 1 ? speechPanel(r, 'a') : '';
+  const backdrop = portrait && vertical && (gate || scene || role === 'clue') ? assets['P' + r.ch] : null;
+  frame.classList.toggle('sceneFrame', !!backdrop);
+  frame.style.setProperty('--layer', backdrop ? 'url("' + backdrop + '")' : 'none');
+  $('beforeLine').hidden = !['b','clue'].includes(role);
+  $('beforeLine').setAttribute('aria-pressed', 'false');
+  $('nextCut').textContent = gate ? '나중에 풀기' : '다음 컷 ›';
+  if (gate) $('cutPos').textContent = r.n + '쪽 · 생각';
+  const question = gate ? '<div class="thinkArt">' + svgWrap(actorArt(r, 'a', 0, 0, 520, 285), 0, 0, 520, 285) + '</div>' : '';
   if (gate) {
     frame.innerHTML =
       question +
       '<div class="thinkCard"><b>먼저 생각해 봐</b><strong>' +
-      esc(r.pause) +
+      richText(scenePrompts[r.n - 1][0]) +
       '</strong><button id="revealCut">풀이 보기　＋</button></div>';
     listen('revealCut', () => {
       revealSolution(r.n);
-      renderCut();
+      const first = els.findIndex(node => node.dataset.kind === 'b');
+      viewCut(i, first < 0 ? cut : first);
       $('nextCut').focus({ preventScroll: true });
     });
   } else if (reactionCut) {
     frame.innerHTML = svgWrap(reaction(r.ch, 0, 0, 800, 400), 0, 0, 800, 400);
-  } else if (vertical && role === 'clue' && question) {
-    frame.innerHTML = question + single(el, i, cut, true);
+  } else if (vertical && role === 'clue') {
+    frame.innerHTML = single(el, i, cut, true);
     frame.lastElementChild.classList.add('cutOrigin');
   } else if (vertical && talk) frame.innerHTML = speechPanel(r, role);
   else if (vertical && role === 'pair') frame.innerHTML = speechPanel(r, 'a') + speechPanel(r, 'b');
@@ -933,7 +958,7 @@ function renderCut() {
     frame.innerHTML = single(el, i, cut, true);
     if (vertical && scene) {
       frame.firstElementChild.classList.add('cutOrigin');
-      frame.insertAdjacentHTML('beforeend', question);
+      if (!showCaption) frame.insertAdjacentHTML('beforeend', '<p class="cutContext">'+esc(r.cap)+'</p>');
     }
   }
   frame.scrollTop = 0;
@@ -950,15 +975,28 @@ function renderCut() {
           : els.length === 2
             ? r.cap + '  ' + r.a.slice(2) + '  ' + r.b.slice(2)
             : r.cap;
-  if (r.pause && role === 'a') $('sub').textContent += '  ·  ' + r.pause;
+  // 대사는 대화 컷, 질문은 생각 카드에 한 번씩만 표시한다.
   if (gate) $('sub').textContent = '';
   if (reactionCut) $('sub').textContent = '이 장면을 본 친구들의 반응';
   $('prevCut').disabled = i === 4 && cut === 0;
   $('nextCut').disabled = i === 243 && cut === els.length - 1;
 }
+listen('beforeLine', () => {
+  const line = $('frame').querySelector('.cutContext');
+  if (line) line.remove();
+  else $('frame').insertAdjacentHTML('afterbegin', '<p class="cutContext">' + richText(pages[frameN - 4].a.slice(2)) + '</p>');
+  const art = $('frame').querySelector('.thinkArt');
+  if (art) art.hidden = !line;
+  $('beforeLine').setAttribute('aria-pressed', String(!line));
+  $('frame').scrollTop = 0;
+});
 function nextCut(d) {
   let els = cutNodes(frameN),
     z = cut + d;
+  if (d > 0 && $('revealCut')) {
+    setStudy('later/' + (frameN - 3), true);
+    z = els.length;
+  }
   if (z >= 0 && z < els.length) return viewCut(frameN, z);
   let to = frameN + d;
   if (!bodyPage(to)) return;
@@ -984,11 +1022,11 @@ listen('cutReaction', () => {
 });
 listen('hideCut', () => {
   hideSolution(frameN - 3);
-  renderCut();
+  viewCut(frameN, cut);
   ($('revealCut') || $('nextCut')).focus({ preventScroll: true });
 });
 $('focus').onkeydown = (e) => {
-  if (e.key === 'ArrowRight') nextCut(1);
+  if (e.key === 'ArrowRight' && !$('revealCut')) nextCut(1);
   if (e.key === 'ArrowLeft') nextCut(-1);
 };
 function catchStar(t) {
@@ -1008,14 +1046,13 @@ function extra() {
     $('next').disabled = $('forward').disabled = lessonId
       ? lessonIndex() === book.lessons.length - 1
       : chapter() === 12;
-    $('reveal').textContent = (
-      freeScene() ? ['대사 보기', '단서 보기', '다시 보기'] : ['힌트 보기', '정답 보기', '다시 풀기']
-    )[phase];
+    $('reveal').textContent = ['힌트 보기', '정답 보기', '다시 풀기'][phase];
     b.className = 'board';
     b.style.width = '';
     b.style.height = '';
     b.innerHTML = classPage();
     bindInk();
+    attachModel();
     return;
   }
   $('back').title = $('back').ariaLabel = '이전 장';
@@ -1126,6 +1163,11 @@ $('lab').addEventListener('close', () => {
     returnToReader = null;
   }
 });
+function deferredCuts() {
+  const pending = pages.filter(r => r.pause && getStudy('later/' + r.n));
+  return pending.length ? '<h3>나중에 풀기로 남긴 장면</h3><div class="flex">' +
+    pending.map(r=>'<button data-thought="'+r.n+'">B'+r.ch+' · '+r.n+'쪽</button>').join('') + '</div>' : '';
+}
 function bag() {
   let solved = new Set([...won].map((s) => +s.split('-')[0]));
   openLab(
@@ -1157,8 +1199,8 @@ function bag() {
             '</small></button>',
         )
         .join('') +
-      '</div>' +
-      studyShelf() +
+      '</div><button id="packBook">↓ 오프라인 책장 · 단원 저장</button>' +
+      deferredCuts() + coachingSummary() + studyShelf() +
       '<h3>다시 풀 문제</h3><div class="flex">' +
       ([...errors]
         .map(
@@ -1193,8 +1235,17 @@ function bag() {
     let t = e.target.closest('button')?.dataset;
     if (!t) return;
     if (reviewShelf(e.target.closest('button'))) return;
+    if (e.target.closest('#packBook')) return offlineShelf();
     if (e.target.closest('#extraBag')) return openReview(chapter());
     if (e.target.closest('#chanceBag')) return openReview(12);
+    if (t.thought) {
+      const i = +t.thought + 3;
+      $('lab').close();
+      jump(i,false);
+      viewCut(i,cutNodes(i).findIndex(el=>el.dataset.kind==='b'));
+      return;
+    }
+    if (t.check) return newExample(t.check);
     if (t.quest) openQuest(+t.quest);
     if (t.try) {
       let [c, l] = t.try.split('-');
@@ -1291,9 +1342,12 @@ function openQuest(c, l = grade, resume = null) {
   const field = $('value'),
     result = $('result');
   let completed = false;
+  let helpUsed = resume?.helpUsed ?? (resume?.help===3 ? 2 : resume?.help ? 1 : 0);
   // 동일 미션의 다른 창이 완성된 뒤 빈 양식이 그 기록을 덮지 않도록 한다.
   let edited = !!resume;
   const record = (ok) => {
+    addAttempt(k,ok,helpUsed);
+    setStudy('recentTries',[...(getStudy('recentTries') || []),ok].slice(-10));
     completed = ok;
     if (ok) setStudy('draft/' + k, null);
     if (ok) {
@@ -1334,7 +1388,11 @@ function openQuest(c, l = grade, resume = null) {
         '<button id="rewardReveal" aria-expanded="false">열쇠로 다음 장면 열기　✦</button><div id="rewardScene" hidden></div>',
       );
       listen('rewardReveal', () => showReward(c));
+      result.insertAdjacentHTML('afterbegin', '<div class="outcome"><strong>'+helpNames[helpUsed]+'</strong>' +
+        (helpUsed ? '<button id="newExample">확인 문제 풀기</button>' : '') + '</div>');
+      if ($('newExample')) listen('newExample',()=>newExample(k));
     }
+    if (type === 'error') helpUsed = Math.max(1, helpUsed);
     field.blur();
     const reveal = () => {
       if (!result.isConnected || !result.textContent) return;
@@ -1413,6 +1471,7 @@ function openQuest(c, l = grade, resume = null) {
     if (d.level !== undefined) return openQuest(c, +d.level);
     if (!d.path) return;
     method = d.path === 'yes';
+    if (!method) helpUsed = Math.max(helpUsed,1);
     for (const b of $('labBody').querySelectorAll('[data-path]'))
       b.setAttribute('aria-pressed', b.dataset.path === d.path);
     if (pending && method) return checkAnswer();
@@ -1450,6 +1509,7 @@ function openQuest(c, l = grade, resume = null) {
       $('practice').innerHTML = '';
       return;
     }
+    helpUsed = Math.max(helpUsed, 1);
     practice(c, l);
     $('practice').scrollIntoView({ block: 'nearest' });
   });
@@ -1469,12 +1529,14 @@ function openQuest(c, l = grade, resume = null) {
       tool: !!$('toolInfo'),
       y: $('labBody').scrollTop,
       help: lastHelp,
+      helpUsed,
     };
   }
   let lastHelp = 0;
   for (let j = 1; j <= 3; j++)
     $('guide' + j).addEventListener('click', () => {
       lastHelp = j;
+      helpUsed = Math.max(helpUsed, j===3 ? 2 : 1);
     });
   $('tryIt').addEventListener('click', () => {
     events.length = 0;
@@ -1516,6 +1578,18 @@ function openQuest(c, l = grade, resume = null) {
 }
 $('focus').addEventListener('close', () => {
   $('frame').innerHTML = '';
+  if (!teacher && pos === frameN) {
+    const point = { id: frameN + '-' + cut, fraction: 0, center: 0.5 };
+    setStudy('spot/' + frameN, point);
+    if (mode2 === 'scroll') {
+      const fold = $('book').querySelector('[data-thinking="' + (frameN - 3) + '"] [data-think]');
+      if (fold && ['b','clue'].includes(cutNodes(frameN)[cut]?.dataset.kind)) fold.scrollIntoView({block:'start'});
+      else fit2(point);
+      lastAnchor = capturePlace();
+      remember();
+    }
+  }
+  countReading();
   $('sub').textContent = '';
 });
 $('book').addEventListener('keydown', (e) => {
@@ -1612,3 +1686,5 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   });
   worker.register('./sw.js').catch(() => {});
 }
+
+$('drawer').addEventListener('click', e => { if (e.target.closest('#offlineShelf')) offlineShelf(); });

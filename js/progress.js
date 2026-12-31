@@ -49,10 +49,12 @@ let readTimer;
 function countReading() {
   clearTimeout(readTimer);
   if (teacher || questionMode || document.hidden || !bodyPage(pos)) return;
-  const visible = ids.filter(bodyPage);
+  const inCut = $('focus').open;
+  const visible = inCut ? [frameN] : ids.filter(bodyPage);
   readTimer = setTimeout(() => {
     if (teacher || questionMode || document.hidden || $('drawer').open || $('lab').open) return;
-    for (const i of visible) if (ids.includes(i)) storeItem('read', i);
+    if ($('focus').open !== inCut) return;
+    for (const i of visible) if (inCut ? frameN === i : ids.includes(i)) storeItem('read', i);
   }, 900);
 }
 function storePlace() {

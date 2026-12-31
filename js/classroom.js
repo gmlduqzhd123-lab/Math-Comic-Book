@@ -8,7 +8,11 @@ const boards = new Map();
 const lessonIndex = () => book.lessons.findIndex((l) => l.id === lessonId);
 const boardKey = () => lessonId || 'p' + (pos - 3);
 const boardSlot = 'math-comic-board-6/';
+// 빈 화면을 열기만 해도 이전 판서가 덮어써지지 않도록 분리한다.
+let boardInUse = false;
 function saveBoard() {
+  if (!boardInUse && !phase && !inkLayers.some(layer => layer.length)) return;
+  boardInUse = true;
   if (!teacher || questionMode) return;
   const key = boardKey();
   const data = { phase, layers: inkLayers };
@@ -23,15 +27,15 @@ function saveBoard() {
     // 저장소 사용이 제한되어도 열어 둔 수업 안에서는 보존한다.
   }
 }
-function restoreBoard() {
-  inkObserver?.disconnect();
+function savedBoard() {
   const key = boardKey();
-  let data = boards.get(key);
-  if (!data) {
-    try {
-      data = JSON.parse(sessionStorage.getItem(boardSlot + key));
-    } catch {}
-  }
+  if (boards.has(key)) return boards.get(key);
+  try { return JSON.parse(sessionStorage.getItem(boardSlot + key)); } catch { return null; }
+}
+function restoreBoard(resume = false) {
+  inkObserver?.disconnect();
+  const data = resume && savedBoard();
+  boardInUse = Boolean(data);
   phase = [0, 1, 2].includes(data?.phase) ? data.phase : 0;
   inkLayers = data?.layers?.length === 3 && data.layers.every(Array.isArray) ? data.layers : [[], [], []];
   covered = phase !== 2;
@@ -39,18 +43,19 @@ function restoreBoard() {
   inkTool = 'off';
 }
 function resetClassAnswers() {
-  for (const state of boards.values()) state.phase = 0;
-  try {
-    for (let i = 0; i < sessionStorage.length; i++) {
-      const k = sessionStorage.key(i);
-      if (!k?.startsWith(boardSlot)) continue;
-      const state = JSON.parse(sessionStorage.getItem(k));
-      if (state.phase) sessionStorage.setItem(k, JSON.stringify({ ...state, phase: 0 }));
-    }
-  } catch {}
+  saveBoard();
+  restoreBoard();
   seenSolutions.clear();
-  changePhase(0);
-  tell('모든 차시와 본문 풀이를 다시 가렸어요.');
+  clearInterval(tick);
+  until = 0;
+  refresh();
+  tell('풀이와 판서를 가렸어요.');
+}
+function startClassAgain() {
+  if (!savedBoard()) return tell('이 장면에는 저장한 수업이 없어요.');
+  if (!confirm('이 장면의 이전 판서와 공개 단계가 나타납니다. 이어서 수업할까요?')) return;
+  restoreBoard(true);
+  refresh();
 }
 window.addEventListener('pagehide', saveBoard);
 function toggleClass() {
@@ -65,6 +70,7 @@ function toggleClass() {
     remember();
     showMenus(true, false);
     teacher = true;
+    seenSolutions.clear();
     covered = true;
     scale = 1;
     mode2 = 'page';
@@ -82,12 +88,7 @@ function toggleClass() {
     returnPlace = null;
   }
 }
-function freeScene() {
-  const r = pages[pos - 4];
-  return !lessonId && r.n !== curG().n && r.n !== 95;
-}
 function teacherTools() {
-  const free = freeScene();
   const unit = lessonId ? '차시' : '단원 추천 문제';
   $('back').title = $('back').ariaLabel = '이전 ' + unit;
   $('forward').title = $('forward').ariaLabel = '다음 ' + unit;
@@ -116,12 +117,14 @@ function teacherTools() {
     btn('featured', '추천 문제') +
     btn('lessons', '차시 목록') +
     '<i></i>' +
-    btn('hideAll', free ? '장면' : '문제', phase === 0) +
-    btn('goHint', free ? '대사' : '힌트', phase === 1) +
-    btn('goAnswer', free ? '단서' : '정답', phase === 2) +
+    btn('hideAll', '문제', phase === 0) +
+    btn('goHint', '힌트', phase === 1) +
+    btn('goAnswer', '정답', phase === 2) +
     btn('watch', '1분') +
     btn('share', '학생 QR') +
-    btn('resetAnswers', '모두 가리기');
+    btn('resetAnswers', '모두 가리기') +
+    btn('classStart', '새 수업') +
+    (savedBoard() && !boardInUse ? btn('classResume', '이어서 수업') : '');
   $('pickScene').onchange = (e) => jump(guides[+e.target.value - 1].n + 3, false);
   listen('fromHere', () => jump(bodyPage(returnPlace.pos) ? returnPlace.pos : guides[0].n + 3, false));
   listen('featured', () => jump(curG().n + 3, false));
@@ -129,6 +132,8 @@ function teacherTools() {
   listen('watch', timer);
   listen('share', sharePage);
   listen('resetAnswers', resetClassAnswers);
+  listen('classStart', resetClassAnswers);
+  if ($('classResume')) listen('classResume', startClassAgain);
   ['hideAll', 'goHint', 'goAnswer'].forEach((id, i) => listen(id, () => changePhase(i)));
   clockText();
 }
@@ -200,6 +205,7 @@ function openStudent() {
   phase = +m[2];
   teacher = false;
   const content = classPage().split('<canvas')[0];
+  const notice = $('connection');
   document.body.className = 'studentPage';
   document.body.innerHTML =
     '<main aria-label="우리 반 수학 문제"><div class="studentBar"><b>지하 12층　·　함께 풀기</b><span>' +
@@ -213,6 +219,8 @@ function openStudent() {
       '내가 구한 답과 비교하고 다른 풀이도 찾아보세요.',
     ][phase] +
     '</p></main>';
+  document.body.append(notice);
+  attachModel();
   document.title = '함께 풀기 · ' + n + '쪽';
   document.body.dataset.ready = 'yes';
   return true;
@@ -222,41 +230,17 @@ function stageInk(n) {
 }
 
 // 자유 장면의 설명이나 완성된 그림에는 답이 들어갈 수 있다. 마지막 단계에서만 공개한다.
-const sceneQuestions = [
-  '여러 계산 가운데 먼저 할 일은 무엇일까?',
-  '같은 수씩 묶거나 일정한 간격을 찾으면 어떤 일이 해결될까?',
-  '함께 변하는 두 양은 무엇일까?',
-  '크기를 비교하려면 어떤 기준을 맞춰야 할까?',
-  '두 양을 합치거나 덜어 내기 전에 어떤 눈금이 필요할까?',
-  '둘레나 넓이를 구하려면 어디를 재야 할까?',
-  '기준에 딱 맞는 값도 넣어야 할까? 상황을 상상해 봐.',
-  '전체는 무엇이고 그중 어느 부분을 구할까?',
-  '두 모양을 어떻게 움직이면 포개질까?',
-  '계산하기 전에 결과가 얼마나 될지 어떻게 예상할까?',
-  '어느 면과 어느 모서리가 만날까?',
-  '어떤 자료를 모으면 친구들의 결정을 도울 수 있을까?',
-];
 function classPage() {
   const r = pages[pos - 4],
     g = curG(),
     l = book.lessons.find((t) => t.id === lessonId),
     u = units[r.ch - 1];
-  const current =
-    r.n === 95
-      ? {
-          question: '세 병 중 두 병을 섞어 5/6컵을 만들려면 어떤 두 병을 골라야 할까?',
-          visual: r.top,
-          talk: '어떤 눈금으로 통일하면 좋을까?',
-          hint: '각 양을 6분의 몇으로 나타내자.',
-          answer: '1/2컵과 1/3컵이야. 3/6컵 + 2/6컵 = 5/6컵.',
-        }
-      : {
-          question: phase === 2 ? r.cap : sceneQuestions[r.ch - 1],
-          visual: phase === 2 && r.top.startsWith('@') ? r.top : '',
-          talk: '친구들이 알아낸 단서는 무엇일까? 다음 대사를 상상해 보자.',
-          hint: r.a.slice(2),
-          answer: r.b.slice(2) + '  ' + (r.top.startsWith('@') ? '' : r.top + '　') + r.bottom,
-        };
+  const [question, hint, answer] = scenePrompts[r.n - 1];
+  const current = {
+    question, hint, answer,
+    talk: '어떤 단서부터 쓸까요? 식이나 그림으로 설명해 보세요.',
+    visual: r.n === g.n ? g.visual : r.n === 95 || (phase === 2 && r.top.startsWith('@')) ? r.top : '',
+  };
   const v = l
     ? {
         question: l.task,
@@ -265,18 +249,15 @@ function classPage() {
         talk: l.prompt,
         visual: phase === 2 && l.solutionVisual ? l.solutionVisual : l.visual,
       }
-    : r.n === g.n
-      ? g
-      : current;
-  const general = v === current && r.n !== 95;
-  const large = l && /^@(area|axis|grid|net|box|shape):/.test(v.visual);
+    : current;
+  const general = !l && r.n !== g.n && r.n !== 95;
+  const large = l && /^@(area|axis|grid|net|box|shape|case):/.test(v.visual);
   const height = large ? 323 : 195;
-  const figure = v.visual && svgWrap(studyVisual(v.visual, 540, height), 0, 0, 540, height);
+  const figure = v.visual?.startsWith('@case:') ? lessonModel(l.id.slice(3))
+    : v.visual && svgWrap(studyVisual(v.visual, 540, height), 0, 0, 540, height);
   const caption = phase === 2 && l?.solutionVisual ? '풀이 그림' : l?.alt;
   const title = 'B' + r.ch + '　' + u.math + '　·　' + r.n + '쪽';
-  const step = ['생각해 봐요', general ? '첫 번째 대사' : '힌트', general ? '이야기 속 단서' : '풀이와 정답'][
-    phase
-  ];
+  const step = ['생각해 봐요', '힌트', '풀이와 정답'][phase];
   const sub = l
     ? (l.project ? '프로젝트 ' : '') + l.period + '차시 · ' + l.concept
     : r.n === g.n
@@ -290,6 +271,8 @@ function classPage() {
         richText(phase === 1 ? l.nextHint : l.check) +
         '</div>'
       : '';
+  const compact = innerHeight <= 400 && innerWidth > innerHeight && !questionMode && !(fullView && !$('fullDock').hidden);
+  const more = compact && note ? '<details class="boardExtra"><summary>설명 더 보기</summary>' + note + '</details>' : note;
   const scene =
     (l || (general && phase !== 2)) && countScenes[r.n]
       ? actorArt(r, 'a', 0, 0, 740, 375)
@@ -322,7 +305,7 @@ function classPage() {
     '</b><p>' +
     richText([v.talk, v.hint, v.answer][phase]) +
     '</p>' +
-    note +
+    more +
     '</div></div></div>' +
     '<canvas id="inkLayer" aria-label="수업 판서 영역"></canvas>'
   );

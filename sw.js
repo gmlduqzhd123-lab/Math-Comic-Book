@@ -1,14 +1,14 @@
 // 인터넷이 있으면 항상 새 파일을 쓰고, 없을 때만 저장해 둔 파일을 쓴다.
-// 그림은 한꺼번에 미리 받지 않고, 한 번 본 장면만 저장한다.
+// 처음에는 표지와 필수 파일을 저장하고, 읽은 장면과 사용자가 선택한 단원을 추가로 보관한다.
 // 같은 주소의 다른 앱과 캐시 저장소를 함께 쓰므로 이 앱의 캐시만 지운다.
-const CACHE = 'math-comic-v6.0.2';
+const CACHE = 'math-comic-v7';
 const CACHE_PREFIX = 'math-comic-v';
 const CORE = [
   './',
   './manifest.webmanifest',
-  './reader.css?v=6.0.2',
+  './reader.css?v=7',
   './ys-install.js',
-  './ys-qr.js',
+  './ys-qr.js?v=7',
   './qr.svg',
   './icon.svg',
   './icons/icon-192.png',
@@ -29,8 +29,9 @@ const CORE = [
     'practice-links',
     'progress',
     'journey',
+    'scenes', 'models', 'coaching', 'offline',
     'reader',
-  ].map((k) => './js/' + k + '.js?v=' + (k === 'reader' ? '6.0.1' : '6')),
+  ].map((k) => './js/' + k + '.js?v=7'),
 ];
 
 self.addEventListener('install', (event) => {

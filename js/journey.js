@@ -111,7 +111,7 @@ function conceptBook() {
 }
 function studyShelf() {
   const work = drafts();
-  const finished = missionKeys().filter((k) => won.has(k));
+  const finished = missionKeys().filter((k) => won.has(k) && !errors.has(k));
   return (
     '<div class="studyList">' +
     (fullAdventure() ? '<button id="showEnding" class="action">✦ 미션 결과와 완주 인증서</button>' : '') +
@@ -145,6 +145,7 @@ function studyShelf() {
               c +
               ' ' +
               levels5[l] +
+              (latestTask(k) ? ' · ' + helpNames[latestTask(k).help] : '') +
               (savedWork(c, l) ? ' 재도전 계속' : ' 다시 도전') +
               '</button>'
             );

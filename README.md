@@ -1,6 +1,6 @@
 # 우리 학교 지하에 12층이 있다고?!
 
-**[전자책 펼치기](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/)**  ·  초등 수학 5학년  ·  웹 개정판 6.0
+**[전자책 펼치기](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/)**  ·  초등 수학 5학년  ·  웹 개정판 7.0
 
 축제 전날, 우리 반 부스 열두 개가 사라졌어요. 사물함 속 엘리베이터에서 만난 말하는 양말 한 짝은 무슨 비밀을 숨기고 있을까요? 도윤, 서아, 준호, 하린과 함께 지하로 내려가 보세요.
 
@@ -12,16 +12,18 @@
 
 아래쪽의 짧은 막대를 누르거나 화면 아래로 마우스를 움직이면 도구와 종료 버튼이 나타납니다. Esc로도 종료할 수 있습니다. 종료한 뒤에는 직접 다시 켜거나 새로 열 때까지 일반 보기로 유지합니다. 수업용 문제 링크는 교사가 공유한 단계로 바로 열립니다.
 
-## 6.0에서 달라진 점
+## 7.0 수업과 독서 도구
 
-- **확대와 이동**　도구를 열고 닫거나 가로·세로 화면을 바꾸어도 보고 있던 쪽과 컷을 따라갑니다. 화면 끝에 맞춘 부분은 같은 가장자리에 남습니다.
-- **차시별 판서**　차시를 고르면 화살표로 이전·다음 차시를 엽니다. 추천 문제에서는 단원을 바꿉니다. 지우기를 누르면 현재 단계의 판서를 지울지 한 번 더 묻습니다.
-- **수업 자료**　136개 차시 중 77개에 문제에 맞는 수학 자료가 있습니다. [자전거와 바퀴](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/#class=M5-13-02&step=0), [모눈 위 넓이](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/#class=M5-24-06&step=0), [직육면체의 숨은 선](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/#class=M5-25-03&step=0)을 열어 보세요.
-- **생각 문제**　한 컷과 대사 창에서도 직접 풀이를 펼칩니다. 듣기는 가려진 풀이 앞에서 멈춥니다. 다음 모둠을 위해 수업 도구의 **모두 가리기**로 모든 차시와 본문 답을 다시 가릴 수 있습니다.
-- **읽은 본문**　이동 막대를 끌 때는 쪽번호와 제목을 미리 보여 줍니다. 손을 놓고 본문이 0.9초 이상 표시되면 그 쪽을 한 번 기록합니다. 읽은 쪽수는 화면을 본 기록이며 이해도는 미션에서 확인합니다.
-- **수식과 그림**　가로 화면에서 분수와 도표에 더 넓은 칸을 배정했습니다. 책의 펼침 삽화를 누르면 같은 그림을 확대합니다. 오른쪽 장면의 **반응 컷**으로 다른 그림을 볼 수 있습니다.
-- **한 컷**　세로 화면에서 그림과 말풍선을 위아래로 읽습니다. **자막**과 **원본**을 선택할 수 있습니다. 같은 쪽에서 다시 열면 마지막 컷부터 이어지고 **첫 컷**으로 돌아갈 수도 있습니다.
-- **완료한 미션**　정답을 맞힌 뒤 참고 본문을 열어도 풀던 미션에는 남지 않습니다. 다시 풀려면 수집함의 **완료한 미션 · 다시 도전**을 펼치세요.
+- **새 수업과 이어서 수업**　수업에 들어가거나 다른 차시로 이동하면 항상 문제부터 보여 줍니다. 이전 정답이나 판서는 자동으로 나타나지 않습니다. 이 탭에서 같은 장면을 다시 열고 **이어서 수업**을 선택한 뒤 확인하면 마지막 공개 단계와 필기를 복원합니다. 새로 필기하거나 다른 단계를 저장하면 이전 기록을 교체합니다.
+- **표지 QR**　가로 화면에서는 코드와 접속 주소가 나란히 나타납니다. 수업용 QR은 문제, 힌트, 정답, 본문을 따로 공유합니다.
+- **오프라인 책장**　목차나 수집함에서 단원 또는 전체 웹툰을 저장합니다. ‘준비 완료’를 확인하고 같은 브라우저에서 열어 주세요. 브라우저가 사이트 데이터를 삭제하면 다시 저장해야 합니다. 연결이 끊겨 못 받은 그림은 다시 연결되면 불러옵니다.
+- **독서 진도**　한 컷 창에서는 화면에 열린 쪽만 셉니다. 뒤에 가려진 다른 쪽은 창이 닫힌 뒤에 셉니다. 읽은 쪽은 학습 평가와 따로 기록합니다.
+- **미션 기록**　최근 최대 10회 채점 결과와 문제별 마지막 해결 방식을 수집함에서 확인합니다. 스스로 해결, 힌트 활용, 풀이 참고를 구분하며 오답을 우선 추천합니다. 확인 문제 36개는 열쇠나 정답률에 포함되지 않습니다. 기존 열쇠는 보존됩니다.
+- **읽던 위치**　세로 보기에서 책 보기로 전환했다가 돌아오면 같은 쪽의 읽던 컷을 엽니다. 한 컷 보기를 닫으면 마지막 컷에 맞춥니다.
+- **작은 가로 화면**　그림과 풀이를 좌우로 배치합니다. 설명이 길면 아래로 스크롤할 수 있습니다.
+- **한 컷 보기**　사건과 대화, 수학 단서를 구분했습니다. 생각 장면 12곳에서 **풀이 보기**를 누르면 대화와 식으로 이어집니다. **나중에 풀기**를 고른 장면은 수집함에서 다시 엽니다.
+- **본문 수업 질문**　240쪽에 각기 다른 질문, 힌트, 풀이를 넣었습니다. [물약이 얼마나 넘칠까?](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/#class=p87&step=0)
+- **차시 자료**　136차시 모두에 수학 도식이나 표를 제공합니다. [대응변 겹치기](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/#class=M5-23-03&step=0), [분수 조각 옮기기](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/#class=M5-15-02&step=0), [화단 나누기](https://gmlduqzhd123-lab.github.io/Math-Comic-Book/#class=M5-16-15&step=0)를 교사용 화면과 학생용 링크에서 열 수 있습니다.
 
 ## 전자책의 주요 기능
 
@@ -76,6 +78,6 @@
 python -m http.server 8080 --bind 127.0.0.1
 ~~~
 
-GitHub Pages가 main 브랜치의 루트 폴더를 게시합니다. 원고와 차시는 [book.js](js/book.js), 미션은 [missions.js](js/missions.js), 컷 위치는 [illustrations.js](js/illustrations.js)에서 수정합니다. 세로 읽기는 [reading.js](js/reading.js), 수업 도구는 [classroom.js](js/classroom.js), 문항별 조작 도구는 [activities.js](js/activities.js)에서 관리합니다. 단계별 본문 연결과 보상 장면은 [practice-links.js](js/practice-links.js), 개념 문항과 가능성 실험실은 [further.js](js/further.js), 브라우저 기록은 [progress.js](js/progress.js)에서 관리합니다. 완주와 인증서, 연습 기록은 [journey.js](js/journey.js)에 있습니다. 웹에 올린 그림은 media 폴더의 WebP 파일입니다. QR은 브라우저에서 [qrcode-generator](js/qrcode-LICENSE.txt)로 생성합니다.
+GitHub Pages가 main 브랜치의 루트 폴더를 게시합니다. 장면 질문은 [scenes.js](js/scenes.js), 차시별 모형은 [models.js](js/models.js), 미션별 확인 문제는 [coaching.js](js/coaching.js), 오프라인 책장은 [offline.js](js/offline.js)에서 관리합니다. 원고와 차시는 [book.js](js/book.js), 미션은 [missions.js](js/missions.js), 컷 위치는 [illustrations.js](js/illustrations.js)에서 수정합니다. 세로 읽기는 [reading.js](js/reading.js), 수업 도구는 [classroom.js](js/classroom.js), 문항별 조작 도구는 [activities.js](js/activities.js)에서 관리합니다. 단계별 본문 연결과 보상 장면은 [practice-links.js](js/practice-links.js), 개념 문항과 가능성 실험실은 [further.js](js/further.js), 브라우저 기록은 [progress.js](js/progress.js)에서 관리합니다. 완주와 인증서, 연습 기록은 [journey.js](js/journey.js)에 있습니다. 웹에 올린 그림은 media 폴더의 WebP 파일입니다. QR은 브라우저에서 [qrcode-generator](js/qrcode-LICENSE.txt)로 생성합니다.
 
 삽화는 생성형 AI를 활용해 제작했습니다. 수량과 도형은 본문의 수학 단서를 기준으로 읽어 주세요. 사용 글꼴과 이용 조건은 [주아체](font/Jua-OFL.txt)와 [Black Han Sans](font/BlackHanSans-OFL.txt)에서 확인할 수 있습니다.

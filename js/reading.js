@@ -416,6 +416,7 @@ function pauseForThought() {
   });
 }
 function revealSolution(n) {
+  setStudy('later/' + n, null);
   seenSolutions.add(n);
   const sheet = $('book').querySelector('[data-thinking="' + n + '"]');
   if (!sheet) return;
